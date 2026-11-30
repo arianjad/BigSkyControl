@@ -26,7 +26,7 @@ The Big Sky Nd:YAG GUI on the BeamBox lab PC: one window per laser, and the link
 
 - **Upstream first.** When unsure, do it as RaX's Big Sky GUI does (`git show upstream/main:<file>`) and say so. What this fork changes: the step reports, `>lpm1` (upstream sends `>>lpm1`), the keep-warm rule that spares an armed laser and does not pause for BLACS, `--no-laser`, our `laserNames.pkl`, the three extra PUB values (`lamp_mode`, `qswitch_mode`, `keep_warm`), `failed_at_step` answers, PUB on its own thread.
 - **The laser is the judge.** The GUI refuses only what the laser's order needs and a read-back that differs. Other ideas for checks go to the beambox-daq `TODO.md` as questions with default "not built".
-- **The wire belongs to both sides.** A change to a name, code or port goes together with BLACS's Big Sky device in beambox-daq; an old BLACS talking to a new GUI gets `unknown_action`.
+- **The wire belongs to both sides.** A change to a name, code or port (`_COMMANDS` in `HugeSkyController.pyw`, `SingleLaserController._remoteDo`) goes together with BLACS's Big Sky device in beambox-daq; an old BLACS talking to a new GUI gets `unknown_action`.
 - **A GUI change reaches the widget.** A handler that changes the laser's state also sets its radio button, checkbox or label: a BLACS request or a reconnect has no click to do it.
 
 ## Working in the repo
