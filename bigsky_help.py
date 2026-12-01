@@ -64,8 +64,8 @@ SECTIONS = [
         ("flashLampEnergyLabel", "Lamp energy",
          "Read from the laser (>ene) when the tab opens and at the next temperature read after a voltage change."),
         ("PowerEstimateLabel", "Power at 10 Hz",
-         "An estimate from the lamp voltage and the calibration file in CalibrationFiles "
-         "(the laser's own file, else the default one). The laser is not asked."),
+         "An estimate from the lamp voltage and the default calibration file "
+         "(CalibrationFiles/CalibrationDataBigSky.csv). The laser is not asked."),
         ("laserSaveButton", "Save configuration in laser",
          ">sav1: the laser stores its present configuration. Works while Type commands is on."),
     ]),
