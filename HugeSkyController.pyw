@@ -13,6 +13,7 @@ import pickle
 import threading
 import concurrent.futures
 import bigsky_style
+import bigsky_help
 
 # The BLACS link speaks RaX's RemoteControl protocol v2: REQ/REP for requests, PUB/SUB for the
 # live values. zmq_v2 is RaX's file, in the beambox-daq package bbx_zmq. Install once into this
@@ -221,6 +222,9 @@ class BigSkyHub(QMainWindow):
     self.zmqServer.logMessage.connect(self._onZmqLog)
     self.table_widget = MyTableWidget(self, noLaser=noLaser)
     self.setCentralWidget(self.table_widget)
+    helpFill = {'not_lasers': ', '.join(sorted(NOT_LASERS))}
+    bigsky_help.add_help_menu(self, helpFill)
+    bigsky_help.apply_tooltips(self.table_widget.homeTab, helpFill)
     self.zmqServer.start()
 
     # Default size: what a laser tab needs, whether or not one is open yet (no jump when the
@@ -284,11 +288,11 @@ class HomeTab(QWidget):
     self.lasersGrid.setHorizontalSpacing(12)
     self.lasersGrid.setVerticalSpacing(4)
     self.lasersGrid.setColumnStretch(2, 1)
-    for col, words in enumerate(('Port', 'Serial no.', 'Tab name (saved by serial no.)')):
+    for col, words in enumerate(('Port', 'Serial no.', 'Tab name')):
       head = QLabel(words); head.setProperty('role', 'small')
       self.lasersGrid.addWidget(head, 0, col)
     self.noLaserLabel = QLabel('None found yet.' if scan else
-                               'None: no-laser mode, no COM port is opened. A dummy YAG_1 tab is open.')
+                               'None: no-laser mode, no COM port is opened.')
     self.lasersGrid.addWidget(self.noLaserLabel, 1, 0, 1, 4)
     root.addWidget(lasersBox)
 
@@ -299,23 +303,18 @@ class HomeTab(QWidget):
     btnRow = QHBoxLayout()
     btnRow.setSpacing(8)
     self.refreshButton = QPushButton('Scan COM ports for lasers')
+    self.refreshButton.setObjectName('refreshButton')     # its note: bigsky_help
     self.refreshButton.pressed.connect(self.refreshConnections)
     self.refreshButton.setEnabled(scan)     # the refresh scans (opens) the COM ports
     btnRow.addWidget(self.refreshButton)
     self.saveButton = QPushButton('Save tab names')
+    self.saveButton.setObjectName('saveButton')
     self.saveButton.pressed.connect(self.saveLabels)
     btnRow.addWidget(self.saveButton)
     btnRow.addStretch(1)
     root.addLayout(btnRow)
-    scanNote = QLabel(
-        ('The scan writes >sn to every COM port except %s (other instruments)\n'
-         'and the lasers already listed. ' % ', '.join(sorted(NOT_LASERS)) if scan else
-         'No-laser mode: the scan is off. ') +
-        'Save writes the tab names to laserNames.pkl.')
-    scanNote.setProperty('role', 'small')     # lines broken by hand: no word wrap
-    root.addWidget(scanNote)
 
-    logBox = QGroupBox('Log: lasers, tabs, BLACS link')
+    logBox = QGroupBox('Log')
     logLayout = QVBoxLayout(logBox)
     logLayout.setContentsMargins(0, 4, 0, 0)
     self.text = QTextBrowser()
@@ -392,6 +391,9 @@ class HomeTab(QWidget):
     with open('laserNames.pkl','wb') as file: pickle.dump(self.laserNames, file); file.close()
     self.text.append('Tab names saved to laserNames.pkl.')
 
+CLOSE_TIP = 'Closing this tab (its x) puts this laser in standby (>s).'
+
+
 class MyTableWidget(QWidget):
   def __init__(self, parent, noLaser=False):
     super(QWidget, self).__init__(parent)
@@ -414,7 +416,7 @@ class MyTableWidget(QWidget):
     self.layout.addWidget(self.tabs)
     if noLaser:   # one dummy laser (cPort=-1: SingleLaserController opens no serial port)
       ctrl = SingleLaserController(cPort=-1, lString="YAG_1 (no laser)")
-      self.tabs.addTab(ctrl, "YAG_1 (no laser)")
+      self.tabs.setTabToolTip(self.tabs.addTab(ctrl, "YAG_1 (no laser)"), CLOSE_TIP)
       self._registerLaser("YAG_1", ctrl, "YAG_1 (no laser)")
 
   def _assignConnectionName(self, serialNumber):
@@ -429,7 +431,7 @@ class MyTableWidget(QWidget):
     if labelString=='': labelString='test'+str(self.tabs.count())
     self.homeTab.text.append("Creating Gui for %s, with label \'%s\'"%(com,labelString))
     ctrl = SingleLaserController(cPort=com, lString=labelString)
-    self.tabs.addTab(ctrl, labelString)
+    self.tabs.setTabToolTip(self.tabs.addTab(ctrl, labelString), CLOSE_TIP)
     self.homeTab.buttons[i].setEnabled(False)
 
     sn = self.homeTab.serialNumbers[i] if i < len(self.homeTab.serialNumbers) else str(i)

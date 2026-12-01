@@ -1,6 +1,7 @@
-"""Look of the Big Sky GUI: the rastering GUI's light theme, copied (colour tokens, font roles, one
-stylesheet), so the lab's GUIs read as one family. Copied from GUIs/rastering/theme.py, not imported:
-this repo stands alone.
+"""Look of the Big Sky GUI: started from the rastering GUI's light theme (GUIs/rastering/theme.py,
+copied, not imported: this repo stands alone), then given more contrast: darker rules, borders and
+secondary text, and bold Segoe UI for the title, the state badges and the job buttons (the clarity of
+the upstream window). The notes for each control are in bigsky_help.py (tool tips, menu Help).
 
 Start-up order (HugeSkyController.pyw):
     bigsky_style.setup_high_dpi()      # before the QApplication exists
@@ -18,33 +19,31 @@ The state badges (LAMPS, SHUTTER, ...) get their colour from SingleLaserControll
 #   rule    1 px separators    hover  pointer-over fill         edge  border of a live box or button
 #   path    selection
 T = {
-    "ground": "#E9E7E3",
-    "panel": "#F6F5F2",
+    "ground": "#DCD9D3",
+    "panel": "#FBFAF7",
     "well": "#FFFFFF",
     "ink": "#1B1C1F",
-    "label": "#5B5750",
-    "dim": "#A29E97",
-    "rule": "#C8C4BD",
-    "edge": "#857F77",
-    "hover": "#ECEAE5",
+    "label": "#46423C",
+    "dim": "#9C978F",
+    "rule": "#A6A198",
+    "edge": "#6B655D",
+    "hover": "#EEECE7",
     "path": "#0B6E9E",
 }
 
 # Font roles: (face, size in pt, weight); section headings are the QGroupBox rule below.
-# Faces: display = Bahnschrift (headings, the state badges),
-# sans = Segoe UI (everything else), mono = Cascadia Mono (the logs).
+# Faces: sans = Segoe UI (everything but the logs), mono = Cascadia Mono (the logs).
 ROLES = {
     "body": ("sans", 10.0, 400),
     "small": ("sans", 9.0, 400),
-    "title": ("display", 16.0, 600),
-    "state": ("display", 11.0, 600),
-    "job": ("display", 12.0, 400),
+    "title": ("sans", 17.0, 700),
+    "state": ("sans", 11.0, 700),
+    "job": ("sans", 12.5, 600),
     "log": ("mono", 9.5, 400),
 }
 
 _FACE_CHOICES = {
     "sans": ("Segoe UI",),
-    "display": ("Bahnschrift", "Segoe UI"),
     "mono": ("Cascadia Mono", "Cascadia Code", "Consolas", "Courier New"),
 }
 
@@ -82,15 +81,15 @@ QToolTip { background: %(panel)s; color: %(ink)s; border: 1px solid %(rule)s; pa
 *[role="small"]:disabled { color: %(dim)s; }
 
 QTabWidget::pane { border: 1px solid %(rule)s; background: %(panel)s; top: -1px; }
-QTabBar::tab { background: %(ground)s; border: 1px solid %(rule)s; border-bottom: none;
-               padding: 5px 12px; margin-right: 2px; }
-QTabBar::tab:selected { background: %(panel)s; }
+QTabBar::tab { background: %(ground)s; color: %(label)s; border: 1px solid %(rule)s; border-bottom: none;
+               padding: 5px 14px; margin-right: 2px; }
+QTabBar::tab:selected { background: %(panel)s; color: %(ink)s; border-top: 3px solid %(ink)s; padding-top: 3px; }
 QTabBar::tab:!selected:hover { background: %(hover)s; }
 
 QGroupBox {
     border: none; border-top: 1px solid %(rule)s;
     margin-top: 22px; padding-top: 4px;
-    font-family: "%(display)s"; font-size: 11.5pt;
+    font-family: "%(sans)s"; font-size: 11pt; font-weight: 600;
 }
 QGroupBox::title {
     subcontrol-origin: margin; subcontrol-position: top left;
@@ -107,6 +106,17 @@ QPushButton:pressed { background: %(well)s; border: 2px solid %(ink)s; padding: 
 QPushButton:focus { border: 2px solid %(ink)s; padding: 4px 11px; }
 QPushButton:checked { background: %(ink)s; color: %(well)s; border: 2px solid %(ink)s; padding: 4px 11px; }
 QPushButton:disabled { color: %(dim)s; background: %(ground)s; border-color: %(rule)s; }
+QPushButton[role="job"] { padding: 7px 12px; min-height: 22px; border-color: %(ink)s; }
+QPushButton[role="job"]:focus, QPushButton[role="job"]:pressed { padding: 6px 11px; }
+QPushButton[role="job"]:checked { padding: 6px 11px; }
+QPushButton[role="job"]:disabled { border-color: %(rule)s; }
+QMenuBar { background: %(ground)s; }
+QMenuBar::item { padding: 3px 10px; background: transparent; }
+QMenuBar::item:selected { background: %(hover)s; }
+QMenu { background: %(panel)s; border: 1px solid %(edge)s; }
+QMenu::item { padding: 4px 20px; }
+QMenu::item:selected { background: %(path)s; color: %(well)s; }
+QMenu::separator { height: 1px; background: %(rule)s; margin: 4px 8px; }
 
 QLineEdit {
     background: %(well)s; color: %(ink)s;
@@ -139,7 +149,7 @@ QScrollBar:horizontal { background: transparent; height: 10px; margin: 0px; }
 QScrollBar::handle:horizontal { background: %(edge)s; min-width: 28px; border-radius: 4px; margin: 1px; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0px; height: 0px; }
 QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
-""" % dict(t, display=faces["display"])
+""" % dict(t, sans=faces["sans"])
 
 
 def apply(app):

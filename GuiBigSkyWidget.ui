@@ -58,7 +58,7 @@
         </item>
         <item>
          <widget class="QLabel" name="lastUpdateLabel">
-          <property name="text"><string>TEMP is read from the laser every 60 s; last read at</string></property>
+          <property name="text"><string>Last read</string></property>
           <property name="role" stdset="0"><string>small</string></property>
          </widget>
         </item>
@@ -88,42 +88,9 @@
         <property name="role" stdset="0"><string>job</string></property>
        </widget>
       </item>
-      <item row="3" column="0">
-       <widget class="QLabel" name="warmupNote">
-        <property name="text"><string>Standby, lamp trigger internal,
-lamps on.</string></property>
-        <property name="role" stdset="0"><string>small</string></property>
-        <property name="alignment"><set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set></property>
-       </widget>
-      </item>
-      <item row="3" column="1">
-       <widget class="QLabel" name="armNote">
-        <property name="text"><string>Standby, lamp trigger external,
-Q-switch trigger internal,
-lamps, shutter, Q-switch on.</string></property>
-        <property name="role" stdset="0"><string>small</string></property>
-        <property name="alignment"><set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set></property>
-       </widget>
-      </item>
-      <item row="3" column="2">
-       <widget class="QLabel" name="stopNote">
-        <property name="text"><string>Standby (&gt;s): the lamps stop. Sent
-whatever the badges show.</string></property>
-        <property name="role" stdset="0"><string>small</string></property>
-        <property name="alignment"><set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set></property>
-       </widget>
-      </item>
       <item row="4" column="0" colspan="3">
        <widget class="QCheckBox" name="keepWarmCheckBox">
-        <property name="text"><string>Keep warm: below 37 °C, one warm-up (the lamps fire by themselves)</string></property>
-        <property name="toolTip"><string>The temperature is read every 60 s while the serial link is up. Below 37 °C the tab runs one warm-up, then none until the laser was back at 39 °C. A laser with lamps, shutter and Q-switch all on is left alone. BLACS can tick this box too.</string></property>
-       </widget>
-      </item>
-      <item row="5" column="0" colspan="3">
-       <widget class="QLabel" name="keepWarmNote">
-        <property name="text"><string>Again only after 39 °C. Not while lamps, shutter and Q-switch are all on.</string></property>
-        <property name="role" stdset="0"><string>small</string></property>
-        <property name="indent"><number>24</number></property>
+        <property name="text"><string>Keep warm: the lamps fire by themselves below 37 °C</string></property>
        </widget>
       </item>
      </layout>
@@ -177,25 +144,10 @@ whatever the badges show.</string></property>
         <property name="text"><string>Q-switch on (&gt;pq)</string></property>
        </widget>
       </item>
-      <item row="2" column="0" colspan="2">
-       <widget class="QLabel" name="singlePulseNote">
-        <property name="text"><string>Single pulse: lamps and shutter on, Q-switch off, Q-switch trigger internal.</string></property>
-        <property name="alignment"><set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set></property>
-        <property name="role" stdset="0"><string>small</string></property>
-       </widget>
-      </item>
       <item row="2" column="2">
        <widget class="QPushButton" name="singlePulseButton">
         <property name="enabled"><bool>false</bool></property>
         <property name="text"><string>Single pulse (&gt;oq)</string></property>
-       </widget>
-      </item>
-      <item row="3" column="0" colspan="3">
-       <widget class="QLabel" name="manualNote">
-        <property name="text"><string>These badges show what this tab last sent; the laser is not asked. Each needs the one
-to its left on. Lamps off is standby (&gt;s): the lamps stop, and the badges then show
-the shutter closed and the Q-switch off.</string></property>
-        <property name="role" stdset="0"><string>small</string></property>
        </widget>
       </item>
      </layout>
@@ -270,12 +222,6 @@ the shutter closed and the Q-switch off.</string></property>
          </widget>
         </item>
         <item>
-         <widget class="QLabel" name="modesNote">
-          <property name="text"><string>Trigger modes change only in standby.</string></property>
-          <property name="role" stdset="0"><string>small</string></property>
-         </widget>
-        </item>
-        <item>
          <spacer name="flashLampModeSpacer">
           <property name="orientation"><enum>Qt::Horizontal</enum></property>
           <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
@@ -306,12 +252,6 @@ the shutter closed and the Q-switch off.</string></property>
         <item>
          <widget class="QPushButton" name="frequencyConfirmationButton">
           <property name="text"><string>Set rate</string></property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="frequencyNote">
-          <property name="text"><string>Internal lamp trigger only.</string></property>
-          <property name="role" stdset="0"><string>small</string></property>
          </widget>
         </item>
         <item>
@@ -350,12 +290,6 @@ the shutter closed and the Q-switch off.</string></property>
          </widget>
         </item>
         <item>
-         <widget class="QLabel" name="enterNote">
-          <property name="text"><string>Enter in either box does what its Set button does.</string></property>
-          <property name="role" stdset="0"><string>small</string></property>
-         </widget>
-        </item>
-        <item>
          <spacer name="voltageSpacer">
           <property name="orientation"><enum>Qt::Horizontal</enum></property>
           <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
@@ -377,24 +311,6 @@ the shutter closed and the Q-switch off.</string></property>
          </widget>
         </item>
         <item>
-         <spacer name="energyGap">
-          <property name="orientation"><enum>Qt::Horizontal</enum></property>
-          <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
-          <property name="sizeHint" stdset="0"><size><width>16</width><height>0</height></size></property>
-         </spacer>
-        </item>
-        <item>
-         <widget class="QLabel" name="PowerEstimateLabel">
-          <property name="text"><string>Power at 10 Hz, default calibration file</string></property>
-          <property name="role" stdset="0"><string>small</string></property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="PowerEstimateValue">
-          <property name="text"><string>—</string></property>
-         </widget>
-        </item>
-        <item>
          <spacer name="energySpacer">
           <property name="orientation"><enum>Qt::Horizontal</enum></property>
           <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
@@ -402,7 +318,17 @@ the shutter closed and the Q-switch off.</string></property>
         </item>
        </layout>
       </item>
+      <item row="5" column="0">
+       <widget class="QLabel" name="PowerEstimateLabel">
+        <property name="text"><string>Power at 10 Hz</string></property>
+       </widget>
+      </item>
       <item row="5" column="1">
+       <widget class="QLabel" name="PowerEstimateValue">
+        <property name="text"><string>—</string></property>
+       </widget>
+      </item>
+      <item row="6" column="1">
        <layout class="QHBoxLayout" name="laserSaveLayout">
         <property name="spacing"><number>8</number></property>
         <item>
@@ -425,7 +351,7 @@ the shutter closed and the Q-switch off.</string></property>
    <!-- The laser log and typed commands; the log takes the extra height -->
    <item stretch="1">
     <widget class="QGroupBox" name="logGroup">
-     <property name="title"><string>Laser log: commands sent, answers</string></property>
+     <property name="title"><string>Laser log</string></property>
      <layout class="QVBoxLayout" name="logLayout">
       <property name="spacing"><number>4</number></property>
       <property name="leftMargin"><number>0</number></property>
@@ -454,45 +380,14 @@ the shutter closed and the Q-switch off.</string></property>
         </item>
         <item>
          <widget class="QLineEdit" name="terminalInputLineEdit">
-          <property name="placeholderText"><string>without the &gt;, e.g. cg (Enter sends)</string></property>
+          <property name="placeholderText"><string>e.g. cg, Enter sends</string></property>
           <property name="role" stdset="0"><string>log</string></property>
          </widget>
         </item>
        </layout>
       </item>
-      <item>
-       <widget class="QLabel" name="terminalNote">
-        <property name="text"><string>While on, all controls above but Save configuration are locked (BLACS requests
-still run). Switching it off puts the laser in standby (&gt;s) and reads it back.</string></property>
-        <property name="role" stdset="0"><string>small</string></property>
-       </widget>
-      </item>
      </layout>
     </widget>
-   </item>
-   <item>
-    <layout class="QHBoxLayout" name="footerLayout">
-     <property name="spacing"><number>8</number></property>
-     <item>
-      <widget class="QLabel" name="closeNote">
-       <property name="text"><string>Closing this tab (its x) or the window puts this laser in standby (&gt;s).</string></property>
-       <property name="role" stdset="0"><string>small</string></property>
-      </widget>
-     </item>
-     <item>
-      <spacer name="footerSpacer">
-       <property name="orientation"><enum>Qt::Horizontal</enum></property>
-       <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
-      </spacer>
-     </item>
-     <item>
-      <widget class="QLabel" name="label_2">
-       <property name="text"><string>Questions: alexjbrinson@gmail.com</string></property>
-       <property name="role" stdset="0"><string>small</string></property>
-       <property name="alignment"><set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set></property>
-      </widget>
-     </item>
-    </layout>
    </item>
   </layout>
  </widget>

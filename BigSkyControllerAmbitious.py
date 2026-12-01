@@ -8,6 +8,7 @@ import time
 import numpy as np
 import os
 import concurrent.futures
+import bigsky_help
 import threading
 
 # A read ends this long after the laser's last byte, not at the 1 s timeout. Each answer is CR LF
@@ -185,6 +186,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     self.terminalInputLabel.setEnabled(False); self.terminalInputLineEdit.setEnabled(False)
 
     setLogMinimumHeight(self.terminalOutputTextBrowser)
+    bigsky_help.apply_tooltips(self)     # each control's note (the window shows none)
 
     # Focus starts on the log, which sends nothing: a Space or Enter right after the tab is
     # shown must not press a button (Warm up fires the lamps). showEvent puts it back each time.
@@ -811,7 +813,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
 
   def _setLabelColor(self, label, bg, fg):
     label.setStyleSheet(
-        "background-color: %s; color: %s; padding: 4px 8px; border: 1px solid #857F77;"
+        "background-color: %s; color: %s; padding: 6px 8px; border: 1px solid #5E5850;"
         " border-radius: 3px;" % (bg, fg))
 
   def _updateTemperatureStatusColor(self):
