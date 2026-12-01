@@ -238,13 +238,13 @@ class BigSkyHub(QMainWindow):
     """Size the window for a laser tab. At the lab's start only Home exists, so a bare copy of
     the laser tab's widgets (GuiBigSkyWidget.ui, no controller, no port) is measured as a tab,
     then removed. Height: the tab's minimum (log LOG_MIN_LINES lines) plus EXTRA_LOG_LINES."""
-    EXTRA_LOG_LINES = 0      # 0: the window opens at its minimum height (about 950 px at 150 %)
+    EXTRA_LOG_LINES = 0      # 0: the window opens at its minimum height (about 850 px at 150 %)
     tabs = self.table_widget.tabs
     page = QWidget(); ui = Ui_Widget(); ui.setupUi(page)
     setLogMinimumHeight(ui.terminalOutputTextBrowser)
     for badge in (ui.overallStatusLabel, ui.temperatureStatusLabel, ui.lampStatusLabel,
                   ui.shutterStatusLabel, ui.qSwitchStatusLabel):     # the badges' padding counts
-      SingleLaserController._setLabelColor(None, badge, bg="#D3D3D3", fg="black")
+      SingleLaserController._setLabelColor(None, badge, bg="#C9C6C0", fg="black")
     tabs.addTab(page, "measure")
     minimum = self.minimumSizeHint(); hint = self.sizeHint()
     tabs.removeTab(tabs.indexOf(page)); page.deleteLater()
@@ -355,6 +355,7 @@ class HomeTab(QWidget):
           self.serialNumbers += [sn]
           self.devices += [dev]
           btn = QPushButton('Open tab')
+          btn.setToolTip(bigsky_help.note('openTab'))
           self.buttons += [btn]
           if sn in self.laserNames.keys():
             self.labelLineEdits += [QLineEdit(self.laserNames[sn])]
@@ -384,7 +385,7 @@ class HomeTab(QWidget):
     if found > 0:
       self.text.append("<p style='color: green'>Found %d new laser(s).</p>" % found)
     else:
-      self.text.append("<p style='color: gray'>No new lasers found. Ensure lasers are powered on and connected via USB.</p>")
+      self.text.append("<p style='color: #46423C'>No new lasers found. Ensure lasers are powered on and connected via USB.</p>")
   def saveLabels(self):
     for i in range(len(self.buttons)):
       self.laserNames[self.serialNumbers[i]]=self.labelLineEdits[i].text()

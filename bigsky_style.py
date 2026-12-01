@@ -1,7 +1,8 @@
 """Look of the Big Sky GUI: started from the rastering GUI's light theme (GUIs/rastering/theme.py,
 copied, not imported: this repo stands alone), then given more contrast: darker rules, borders and
-secondary text, and bold Segoe UI for the title, the state badges and the job buttons (the clarity of
-the upstream window). The notes for each control are in bigsky_help.py (tool tips, menu Help).
+secondary text, and bold Segoe UI for the state badges and the job buttons (the clarity of the
+upstream window); headings stay quieter, the focus is a blue ring. It differs from rastering's on purpose. The notes for each control are in
+bigsky_help.py (tool tips, menu Help).
 
 Start-up order (HugeSkyController.pyw):
     bigsky_style.setup_high_dpi()      # before the QApplication exists
@@ -36,7 +37,7 @@ T = {
 ROLES = {
     "body": ("sans", 10.0, 400),
     "small": ("sans", 9.0, 400),
-    "title": ("sans", 17.0, 700),
+    "title": ("sans", 14.0, 600),
     "state": ("sans", 11.0, 700),
     "job": ("sans", 12.5, 600),
     "log": ("mono", 9.5, 400),
@@ -89,11 +90,11 @@ QTabBar::tab:!selected:hover { background: %(hover)s; }
 QGroupBox {
     border: none; border-top: 1px solid %(rule)s;
     margin-top: 22px; padding-top: 4px;
-    font-family: "%(sans)s"; font-size: 11pt; font-weight: 600;
+    font-family: "%(sans)s"; font-size: 10pt; font-weight: 600;
 }
 QGroupBox::title {
     subcontrol-origin: margin; subcontrol-position: top left;
-    left: 0px; top: 2px; padding: 0px; color: %(ink)s;
+    left: 0px; top: 2px; padding: 0px; color: %(label)s;
 }
 
 QPushButton {
@@ -103,12 +104,12 @@ QPushButton {
 }
 QPushButton:hover { background: %(hover)s; border-color: %(label)s; }
 QPushButton:pressed { background: %(well)s; border: 2px solid %(ink)s; padding: 4px 11px; }
-QPushButton:focus { border: 2px solid %(ink)s; padding: 4px 11px; }
 QPushButton:checked { background: %(ink)s; color: %(well)s; border: 2px solid %(ink)s; padding: 4px 11px; }
+QPushButton:focus, QPushButton:checked:focus { border: 3px solid %(path)s; padding: 3px 10px; }
 QPushButton:disabled { color: %(dim)s; background: %(ground)s; border-color: %(rule)s; }
 QPushButton[role="job"] { padding: 7px 12px; min-height: 22px; border-color: %(ink)s; }
-QPushButton[role="job"]:focus, QPushButton[role="job"]:pressed { padding: 6px 11px; }
-QPushButton[role="job"]:checked { padding: 6px 11px; }
+QPushButton[role="job"]:pressed { padding: 6px 11px; }
+QPushButton[role="job"]:focus { padding: 5px 10px; }
 QPushButton[role="job"]:disabled { border-color: %(rule)s; }
 QMenuBar { background: %(ground)s; }
 QMenuBar::item { padding: 3px 10px; background: transparent; }
@@ -125,7 +126,7 @@ QLineEdit {
     selection-background-color: %(path)s; selection-color: %(well)s;
 }
 QLineEdit:hover { border-color: %(label)s; }
-QLineEdit:focus { border: 2px solid %(ink)s; padding: 3px 5px; }
+QLineEdit:focus { border: 2px solid %(path)s; padding: 3px 5px; }
 QLineEdit:disabled { color: %(dim)s; background: %(ground)s; border-color: %(rule)s; }
 
 QCheckBox, QRadioButton { spacing: 8px; }

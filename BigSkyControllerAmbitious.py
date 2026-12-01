@@ -102,6 +102,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     self.keepWarmActive = False
     self._warmupTriggered = False  # hysteresis flag for Auto Keep Warm
     self.lastTemperature = 0.0
+    self._tempRead = False     # no >cg answer yet: TEMP says "not read"
     self.tempPollTimer = QTimer(self)
     self.tempPollTimer.timeout.connect(self.pollTemperature)
     self.TEMP_COLD = 37.0
@@ -130,7 +131,9 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
       defaultCalibPower=[0.05,1.54,3.09,4.73,6.14,6.78]
     if self.calibrationFilePresent: print("self.calibration file loaded successfully")
     else: print("failed to load self.calibration file"); self.calibVolts=defaultCalibVolts; self.calibPower=defaultCalibPower
-    self.PowerEstimateValue.setText('%.2f'%np.interp(self.fLampVoltage,self.calibVolts,self.calibPower)+" W")
+    # The estimate shows once a voltage was read from the laser ("—" before: no laser, no value)
+    if self.fLampVoltage > 0:
+      self.PowerEstimateValue.setText('%.2f'%np.interp(self.fLampVoltage,self.calibVolts,self.calibPower)+" W")
 
     if self.serialConnected:
       self.label.setText(self.labelString)#("BIG SKY " + str(self.comPort) + " LASER CONTROL")
@@ -143,7 +146,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
       self.updateFreq()
       # Always-on temperature polling (60s interval, safe no-op if serial disconnects)
       self.tempPollTimer.start(60000)
-    else: self.label.setText(self.labelString + ": a dummy tab with no serial link")
+    else: self.label.setText(self.labelString)    # the state is in the OVERALL badge
 
     self.frequencyDoubleSpinBox.setEnabled(not(self.flashLampMode));
     self.frequencyConfirmationButton.setEnabled(not(self.flashLampMode))
@@ -258,7 +261,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
       pass
 
     # Update GUI
-    self.label.setText(self.labelString + ": serial link down, a reconnect try every 5 s")
+    self.label.setText(self.labelString)    # the state: OVERALL badge, tab text (DISCONNECTED)
     self.terminalOutputTextBrowser.append(
         "<p style='color: red'>Serial disconnected: %s</p>" % reason)
     self.updateAllStatusIndicators()
@@ -296,6 +299,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
 
     with self._stateLock:
       self.lastTemperature = initial_temp
+    self._tempRead = True
 
     self.terminalOutputTextBrowser.append(
         "<p style='color: green'>Serial reconnected! Re-querying laser state...</p>")
@@ -332,7 +336,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     try:
       self.frequency=float(response.strip('\r\nfreq. Hz'))
     except ValueError:
-      self.terminalOutputTextBrowser.append("<p style='color: orange'>Frequency parse error</p>"); return
+      self.terminalOutputTextBrowser.append("<p style='color: #B35C00'>Frequency parse error</p>"); return
     self.frequencyDoubleSpinBox.setValue(self.frequency); print("self.frequency = {f}Hz".format(f=self.frequency))
     self.terminalOutputTextBrowser.append("<p style='color: green'>"+response.strip('\r\n')+"</p>");
     self.updateTemp()
@@ -345,7 +349,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     try:
       self.frequency=float(response.strip('\r\nfreq. Hz'))
     except ValueError:
-      self.terminalOutputTextBrowser.append("<p style='color: orange'>Frequency parse error</p>"); return
+      self.terminalOutputTextBrowser.append("<p style='color: #B35C00'>Frequency parse error</p>"); return
     self.terminalOutputTextBrowser.append("<p style='color: green'>"+response.strip('\r\n')+"</p>");
     print("self.frequency = {f}Hz".format(f=self.frequency))
     self.frequencyDoubleSpinBox.setValue(self.frequency)
@@ -425,14 +429,14 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
       self.frequencyDoubleSpinBox.setEnabled(False); self.frequencyConfirmationButton.setEnabled(False)
     else:
       self.terminalOutputTextBrowser.append(
-          "<p style='color: orange'>Unexpected lamp mode reported: %d</p>" % actual)
+          "<p style='color: #B35C00'>Unexpected lamp mode reported: %d</p>" % actual)
     print("response:", response)
     self.terminalOutputTextBrowser.append(cmd_label)
     self.terminalOutputTextBrowser.append("<p style='color: green'>"+response.strip('\r\n')+"</p>")
     if actual != target:
       msg = "rejected: %s did not take effect (got %d)" % (cmd_label, actual)
       self.terminalOutputTextBrowser.append(
-          "<p style='color: orange'>Warning: %s</p>" % msg)
+          "<p style='color: #B35C00'>Warning: %s</p>" % msg)
       return {"status": "REJECTED",
               "code": "did_not_take_effect", "message": msg}
     return {"status": "SUCCESS"}
@@ -462,7 +466,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
         try:
           with self._stateLock: self.fLampVoltage=int(response.strip('\r\nvoltage m V'))
         except ValueError:
-          self.terminalOutputTextBrowser.append("<p style='color: orange'>Voltage parse error</p>"); return
+          self.terminalOutputTextBrowser.append("<p style='color: #B35C00'>Voltage parse error</p>"); return
         print("voltage = {V}V".format(V=self.fLampVoltage))
         self.terminalOutputTextBrowser.append("<p style='color: green'>"+response.strip('\r\n')+"</p>");
         self.flashLampVoltageSpinBox.setValue(self.fLampVoltage)
@@ -670,9 +674,10 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
       temp = float(response.strip('\r\ntemp.CG d'))
     except ValueError as e:
       self.terminalOutputTextBrowser.append(
-          "<p style='color: orange'>Temperature parse error: %s</p>" % e)
+          "<p style='color: #B35C00'>Temperature parse error: %s</p>" % e)
       return
     with self._stateLock: self.lastTemperature = temp
+    self._tempRead = True
     print("temperature = {T}C".format(T=temp))
     self.terminalOutputTextBrowser.append("<p style='color: green'>"+response.strip('\r\n')+"</p>")
     tiempo = time.strftime("%d %b %Y %H:%M:%S", time.localtime())
@@ -688,7 +693,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     try:
       with self._stateLock: self.fLampVoltage=int(response.strip('\r\nvoltage V'))
     except ValueError:
-      self.terminalOutputTextBrowser.append("<p style='color: orange'>Voltage parse error</p>"); return
+      self.terminalOutputTextBrowser.append("<p style='color: #B35C00'>Voltage parse error</p>"); return
     print("voltage = {V}V".format(V=self.fLampVoltage))
     self.terminalOutputTextBrowser.append("<p style='color: green'>"+response.strip('\r\n')+"</p>");
     #self.flashLampVoltageHorizontalSlider.setValue(self.fLampVoltage)
@@ -704,7 +709,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     try:
       self.fLampEnergy=float(response.strip('\r\nenergy J'))
     except ValueError:
-      self.terminalOutputTextBrowser.append("<p style='color: orange'>Energy parse error</p>"); return
+      self.terminalOutputTextBrowser.append("<p style='color: #B35C00'>Energy parse error</p>"); return
     print("energy = {E}J".format(E=self.fLampEnergy))
     self.terminalOutputTextBrowser.append("<p style='color: green'>"+response.strip('\r\n')+"</p>");
     #self.flashLampEnergyHorizontalSlider.setValue(int(10*self.fLampEnergy))
@@ -718,7 +723,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     try:
       self.flashLampMode=int(response.strip('\r\nLP synch :  '))
     except ValueError:
-      self.terminalOutputTextBrowser.append("<p style='color: orange'>Lamp mode parse error</p>"); return
+      self.terminalOutputTextBrowser.append("<p style='color: #B35C00'>Lamp mode parse error</p>"); return
     print("self.flashLampMode = {f}".format(f=self.flashLampMode))
     self.terminalOutputTextBrowser.append("<p style='color: green'>"+response.strip('\r\n')+"</p>");
     if self.flashLampMode==0: self.flashLampRadioButton_0.setChecked(True)
@@ -735,7 +740,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     try:
       self.qSwitchMode=int(response.strip('\r\nQS mode :  '))
     except ValueError:
-      self.terminalOutputTextBrowser.append("<p style='color: orange'>QS mode parse error</p>"); return
+      self.terminalOutputTextBrowser.append("<p style='color: #B35C00'>QS mode parse error</p>"); return
     print("self.qSwitchMode = {q}".format(q=self.qSwitchMode))
     self.terminalOutputTextBrowser.append("<p style='color: green'>"+response.strip('\r\n')+"</p>");
     if self.qSwitchMode==0: self.qSwitchRadioButton_0.setChecked(True)
@@ -753,7 +758,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
       self.lampToggleButton.setText("Lamps off: standby (>s)")
     else:
       self.lampStatusLabel.setText("LAMPS: STANDBY")
-      self._setLabelColor(self.lampStatusLabel, bg="#D3D3D3", fg="black")
+      self._setLabelColor(self.lampStatusLabel, bg="#C9C6C0", fg="black")
       self.lampToggleButton.setText("Lamps on (>a)")
 
     #Shutter status
@@ -763,17 +768,17 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
       self.shutterToggleButton.setText("Close shutter (>r0)")
     else:
       self.shutterStatusLabel.setText("SHUTTER: CLOSED")
-      self._setLabelColor(self.shutterStatusLabel, bg="#D3D3D3", fg="black")
+      self._setLabelColor(self.shutterStatusLabel, bg="#C9C6C0", fg="black")
       self.shutterToggleButton.setText("Open shutter (>r1)")
 
     #Q-Switch status
     if self.qSwitchStatus:
       self.qSwitchStatusLabel.setText("Q-SWITCH: ON")
-      self._setLabelColor(self.qSwitchStatusLabel, bg="#FF6347", fg="white")
+      self._setLabelColor(self.qSwitchStatusLabel, bg="#FF6347", fg="black")
       self.qSwitchToggleButton.setText("Q-switch off (>sq)")
     else:
       self.qSwitchStatusLabel.setText("Q-SWITCH: OFF")
-      self._setLabelColor(self.qSwitchStatusLabel, bg="#D3D3D3", fg="black")
+      self._setLabelColor(self.qSwitchStatusLabel, bg="#C9C6C0", fg="black")
       self.qSwitchToggleButton.setText("Q-switch on (>pq)")
 
     #Overall status
@@ -782,7 +787,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
       self._setLabelColor(self.overallStatusLabel, bg="#8B0000", fg="white")
     elif self.activeStatus and self.shutterStatus and self.qSwitchStatus:
       self.overallStatusLabel.setText("OVERALL: LASING")
-      self._setLabelColor(self.overallStatusLabel, bg="#FF0000", fg="white")
+      self._setLabelColor(self.overallStatusLabel, bg="#C00000", fg="white")
     elif self.activeStatus and not self.shutterStatus:
       self.overallStatusLabel.setText("OVERALL: WARMING UP")
       self._setLabelColor(self.overallStatusLabel, bg="#FFD700", fg="black")
@@ -791,7 +796,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
       self._setLabelColor(self.overallStatusLabel, bg="#90EE90", fg="black")
     else:
       self.overallStatusLabel.setText("OVERALL: STANDBY")
-      self._setLabelColor(self.overallStatusLabel, bg="#D3D3D3", fg="black")
+      self._setLabelColor(self.overallStatusLabel, bg="#C9C6C0", fg="black")
 
     #Temperature status
     self._updateTemperatureStatusColor()
@@ -812,13 +817,17 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
 
 
   def _setLabelColor(self, label, bg, fg):
+    """A state badge: a flat, square fill with no border, so it never looks like a button."""
     label.setStyleSheet(
-        "background-color: %s; color: %s; padding: 6px 8px; border: 1px solid #5E5850;"
-        " border-radius: 3px;" % (bg, fg))
+        "background-color: %s; color: %s; padding: 7px 9px; border: none;"
+        " border-radius: 0px;" % (bg, fg))
 
   def _updateTemperatureStatusColor(self):
     temp = self.lastTemperature
-    if temp < self.TEMP_COLD:
+    if not self._tempRead:
+      self.temperatureStatusLabel.setText("TEMP: not read")
+      self._setLabelColor(self.temperatureStatusLabel, bg="#C9C6C0", fg="black")
+    elif temp < self.TEMP_COLD:
       self.temperatureStatusLabel.setText("TEMP: %.1f °C (COLD)" % temp)
       self._setLabelColor(self.temperatureStatusLabel, bg="#87CEEB", fg="black")
     elif temp < self.TEMP_OPERATING:
