@@ -39,6 +39,15 @@ class RemoteRefused(Exception):
 
 qtCreatorFile = "GuiBigSkyWidget.ui" # Enter file here.
 
+LOG_MIN_LINES = 8    # the laser log is never lower than this many lines
+
+
+def setLogMinimumHeight(browser):
+  """The laser log's minimum height: LOG_MIN_LINES single-spaced lines. The hub also uses it to
+  size the window before the first laser tab exists."""
+  browser.ensurePolished()
+  browser.setMinimumHeight(LOG_MIN_LINES * browser.fontMetrics().lineSpacing() + 12)
+
 Ui_Widget, QtBaseClass = uic.loadUiType(qtCreatorFile)
 
 class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
@@ -49,6 +58,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
   def __init__(self, cPort=-1, lString=''):
     super().__init__()
     self.setupUi(self)
+    self.terminalOutputTextBrowser.document().setDefaultStyleSheet("p { margin: 0px; }")
     self.comPort = cPort
     self.labelString=lString
 
@@ -129,7 +139,6 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
       #self.update_fLampValues()
       self.update_fLampVoltage()
       self.update_fLampEnergy()
-      self.lastUpdateOutput.setText(str(tiempo))#
       self.updateFreq()
       # Always-on temperature polling (60s interval, safe no-op if serial disconnects)
       self.tempPollTimer.start(60000)
@@ -175,11 +184,18 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     self.terminalInputLineEdit.returnPressed.connect(self.sendTerminalCommand)
     self.terminalInputLabel.setEnabled(False); self.terminalInputLineEdit.setEnabled(False)
 
-    # The log shows at least 6 lines however small the window gets.
-    self.terminalOutputTextBrowser.ensurePolished()
-    fm = self.terminalOutputTextBrowser.fontMetrics()
-    self.terminalOutputTextBrowser.setMinimumHeight(6 * fm.lineSpacing() + 12)
+    setLogMinimumHeight(self.terminalOutputTextBrowser)
 
+    # Focus starts on the log, which sends nothing: a Space or Enter right after the tab is
+    # shown must not press a button (Warm up fires the lamps). showEvent puts it back each time.
+    self.terminalOutputTextBrowser.setFocusPolicy(QtCore.Qt.StrongFocus)
+    self.terminalOutputTextBrowser.setFocus()
+
+
+  def showEvent(self, event):
+    """Each time the tab is shown, focus goes to the log (it sends nothing)."""
+    super().showEvent(event)
+    self.terminalOutputTextBrowser.setFocus()
 
   # --- Serial I/O gateway ---
 
@@ -573,7 +589,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     if words is None:
       self.warmupActive = False
       self.terminalOutputTextBrowser.append(
-          "<p style='color: blue'>Armed for external trigger (lamp external, QS internal, shutter open, QS armed).</p>")
+          "<p style='color: blue'>Armed for external trigger (lamp trigger external, Q-switch trigger internal, shutter open, Q-switch on).</p>")
     return words
 
   def stopLaser(self):
@@ -595,6 +611,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     else:
       self.terminalEnabled=True;
     self.toggleInputButton.setChecked(self.terminalEnabled)
+    self.toggleInputButton.setText("Type commands: on" if self.terminalEnabled else "Type commands")
     self.terminalInputLabel.setEnabled(self.terminalEnabled); self.terminalInputLineEdit.setEnabled(self.terminalEnabled)
     self.qSwitchRadioButton_0.setEnabled(not(self.terminalEnabled)); self.qSwitchRadioButton_1.setEnabled(not(self.terminalEnabled)); self.qSwitchRadioButton_2.setEnabled(not(self.terminalEnabled))
     self.flashLampRadioButton_0.setEnabled(not(self.terminalEnabled)); self.flashLampRadioButton_1.setEnabled(not(self.terminalEnabled))
@@ -612,6 +629,9 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     self.startLasingButton.setEnabled(not(self.terminalEnabled))
     self.fullStopButton.setEnabled(not(self.terminalEnabled))
     self.keepWarmCheckBox.setEnabled(not(self.terminalEnabled))
+    # The step buttons and trigger radios follow the laser state at once (before this, leaving
+    # Type commands left them all enabled in standby until the next refresh).
+    self.updateAllStatusIndicators()
 
   def fetchSerial(self):
     print(">sn"); self.terminalOutputTextBrowser.append("<p style='color: black'>"+'>sn'+"</p>");
@@ -655,7 +675,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     self.terminalOutputTextBrowser.append("<p style='color: green'>"+response.strip('\r\n')+"</p>")
     tiempo = time.strftime("%d %b %Y %H:%M:%S", time.localtime())
     print("time = {t}".format(t=tiempo))
-    self.lastUpdateOutput.setText(str(tiempo))
+    self.lastUpdateOutput.setText(time.strftime("%H:%M:%S", time.localtime()))
     self._updateTemperatureStatusColor()
 
   def update_fLampVoltage(self):
@@ -746,13 +766,13 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
 
     #Q-Switch status
     if self.qSwitchStatus:
-      self.qSwitchStatusLabel.setText("Q-SWITCH: ARMED")
+      self.qSwitchStatusLabel.setText("Q-SWITCH: ON")
       self._setLabelColor(self.qSwitchStatusLabel, bg="#FF6347", fg="white")
-      self.qSwitchToggleButton.setText("Disarm Q-switch (>sq)")
+      self.qSwitchToggleButton.setText("Q-switch off (>sq)")
     else:
-      self.qSwitchStatusLabel.setText("Q-SWITCH: DISABLED")
+      self.qSwitchStatusLabel.setText("Q-SWITCH: OFF")
       self._setLabelColor(self.qSwitchStatusLabel, bg="#D3D3D3", fg="black")
-      self.qSwitchToggleButton.setText("Arm Q-switch (>pq)")
+      self.qSwitchToggleButton.setText("Q-switch on (>pq)")
 
     #Overall status
     if not self.serialConnected:
@@ -774,21 +794,20 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     #Temperature status
     self._updateTemperatureStatusColor()
 
-    #Button enable/disable logic
-    self.shutterToggleButton.setEnabled(self.activeStatus)
-    self.qSwitchToggleButton.setEnabled(self.activeStatus and self.shutterStatus)
+    #Button enable/disable logic (all locked while Type commands is on: toggleTerminalInput)
+    free = not self.terminalEnabled
+    self.shutterToggleButton.setEnabled(free and self.activeStatus)
+    self.qSwitchToggleButton.setEnabled(free and self.activeStatus and self.shutterStatus)
     self.singlePulseButton.setEnabled(
-        self.activeStatus and self.shutterStatus
+        free and self.activeStatus and self.shutterStatus
         and not self.qSwitchStatus and (self.qSwitchMode == 0))
 
     #Mode radio buttons only changeable in standby
     for rb in [self.qSwitchRadioButton_0, self.qSwitchRadioButton_1,
                self.qSwitchRadioButton_2, self.flashLampRadioButton_0,
                self.flashLampRadioButton_1]:
-        rb.setEnabled(not self.activeStatus)
+        rb.setEnabled(free and not self.activeStatus)
 
-    tiempo = time.strftime("%d %b %Y %H:%M:%S", time.localtime())
-    self.lastUpdateOutput.setText(str(tiempo))
 
   def _setLabelColor(self, label, bg, fg):
     label.setStyleSheet(

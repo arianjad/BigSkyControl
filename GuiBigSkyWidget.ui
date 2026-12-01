@@ -58,7 +58,7 @@
         </item>
         <item>
          <widget class="QLabel" name="lastUpdateLabel">
-          <property name="text"><string>Indicators refreshed</string></property>
+          <property name="text"><string>TEMP is read from the laser every 60 s; last read at</string></property>
           <property name="role" stdset="0"><string>small</string></property>
          </widget>
         </item>
@@ -91,7 +91,7 @@
       <item row="3" column="0">
        <widget class="QLabel" name="warmupNote">
         <property name="text"><string>Standby, lamp trigger internal,
-lamps on. The shutter stays closed.</string></property>
+lamps on.</string></property>
         <property name="role" stdset="0"><string>small</string></property>
         <property name="alignment"><set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set></property>
        </widget>
@@ -99,30 +99,29 @@ lamps on. The shutter stays closed.</string></property>
       <item row="3" column="1">
        <widget class="QLabel" name="armNote">
         <property name="text"><string>Standby, lamp trigger external,
-Q-switch trigger internal, lamps on,
-shutter open, Q-switch on.</string></property>
+Q-switch trigger internal,
+lamps, shutter, Q-switch on.</string></property>
         <property name="role" stdset="0"><string>small</string></property>
         <property name="alignment"><set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set></property>
        </widget>
       </item>
       <item row="3" column="2">
        <widget class="QLabel" name="stopNote">
-        <property name="text"><string>Standby (&gt;s): lamps off, shutter
-closed, Q-switch off. Always sent.</string></property>
+        <property name="text"><string>Standby (&gt;s): the lamps stop. Sent
+whatever the badges show.</string></property>
         <property name="role" stdset="0"><string>small</string></property>
         <property name="alignment"><set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set></property>
        </widget>
       </item>
       <item row="4" column="0" colspan="3">
        <widget class="QCheckBox" name="keepWarmCheckBox">
-        <property name="text"><string>Keep warm: below 37 °C, start a warm-up (the lamps fire by themselves)</string></property>
-        <property name="toolTip"><string>The temperature is read every 60 s while the serial link is up. Below 37 °C the tab runs one warm-up, then none until the laser was back at 39 °C. A laser with lamps, shutter and Q-switch on is left alone. BLACS can tick this box too.</string></property>
+        <property name="text"><string>Keep warm: below 37 °C, one warm-up (the lamps fire by themselves)</string></property>
+        <property name="toolTip"><string>The temperature is read every 60 s while the serial link is up. Below 37 °C the tab runs one warm-up, then none until the laser was back at 39 °C. A laser with lamps, shutter and Q-switch all on is left alone. BLACS can tick this box too.</string></property>
        </widget>
       </item>
       <item row="5" column="0" colspan="3">
        <widget class="QLabel" name="keepWarmNote">
-        <property name="text"><string>Temperature read every 60 s. One warm-up per cool-down (again after 39 °C).
-Not while lamps, shutter and Q-switch are all on.</string></property>
+        <property name="text"><string>Again only after 39 °C. Not while lamps, shutter and Q-switch are all on.</string></property>
         <property name="role" stdset="0"><string>small</string></property>
         <property name="indent"><number>24</number></property>
        </widget>
@@ -131,11 +130,11 @@ Not while lamps, shutter and Q-switch are all on.</string></property>
     </widget>
    </item>
 
-   <!-- Step by step: each badge beside the button that changes it -->
+   <!-- Step by step: each badge above the button that changes it -->
    <item>
     <widget class="QGroupBox" name="manualGroup">
      <property name="title"><string>Step by step</string></property>
-     <layout class="QGridLayout" name="manualGrid" columnstretch="1,1">
+     <layout class="QGridLayout" name="manualGrid" columnstretch="1,1,1">
       <property name="leftMargin"><number>0</number></property>
       <property name="topMargin"><number>4</number></property>
       <property name="rightMargin"><number>0</number></property>
@@ -149,12 +148,12 @@ Not while lamps, shutter and Q-switch are all on.</string></property>
         <property name="role" stdset="0"><string>state</string></property>
        </widget>
       </item>
-      <item row="0" column="1">
+      <item row="1" column="0">
        <widget class="QPushButton" name="lampToggleButton">
         <property name="text"><string>Lamps on (&gt;a)</string></property>
        </widget>
       </item>
-      <item row="1" column="0">
+      <item row="0" column="1">
        <widget class="QLabel" name="shutterStatusLabel">
         <property name="text"><string>SHUTTER: CLOSED</string></property>
         <property name="alignment"><set>Qt::AlignCenter</set></property>
@@ -166,35 +165,36 @@ Not while lamps, shutter and Q-switch are all on.</string></property>
         <property name="text"><string>Open shutter (&gt;r1)</string></property>
        </widget>
       </item>
-      <item row="2" column="0">
+      <item row="0" column="2">
        <widget class="QLabel" name="qSwitchStatusLabel">
-        <property name="text"><string>Q-SWITCH: DISABLED</string></property>
+        <property name="text"><string>Q-SWITCH: OFF</string></property>
         <property name="alignment"><set>Qt::AlignCenter</set></property>
         <property name="role" stdset="0"><string>state</string></property>
        </widget>
       </item>
-      <item row="2" column="1">
+      <item row="1" column="2">
        <widget class="QPushButton" name="qSwitchToggleButton">
-        <property name="text"><string>Arm Q-switch (&gt;pq)</string></property>
+        <property name="text"><string>Q-switch on (&gt;pq)</string></property>
        </widget>
       </item>
-      <item row="3" column="0">
+      <item row="2" column="0" colspan="2">
        <widget class="QLabel" name="singlePulseNote">
-        <property name="text"><string>One Q-switch pulse: lamps on, shutter
-open, Q-switch off, its trigger internal.</string></property>
+        <property name="text"><string>Single pulse: lamps and shutter on, Q-switch off, Q-switch trigger internal.</string></property>
+        <property name="alignment"><set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set></property>
         <property name="role" stdset="0"><string>small</string></property>
        </widget>
       </item>
-      <item row="3" column="1">
+      <item row="2" column="2">
        <widget class="QPushButton" name="singlePulseButton">
         <property name="enabled"><bool>false</bool></property>
         <property name="text"><string>Single pulse (&gt;oq)</string></property>
        </widget>
       </item>
-      <item row="4" column="0" colspan="2">
+      <item row="3" column="0" colspan="3">
        <widget class="QLabel" name="manualNote">
-        <property name="text"><string>Each needs the one above it on. Lamps off is standby (&gt;s): it also
-closes the shutter and stops the Q-switch.</string></property>
+        <property name="text"><string>These badges show what this tab last sent; the laser is not asked. Each needs the one
+to its left on. Lamps off is standby (&gt;s): the lamps stop, and the badges then show
+the shutter closed and the Q-switch off.</string></property>
         <property name="role" stdset="0"><string>small</string></property>
        </widget>
       </item>
@@ -377,8 +377,15 @@ closes the shutter and stops the Q-switch.</string></property>
          </widget>
         </item>
         <item>
+         <spacer name="energyGap">
+          <property name="orientation"><enum>Qt::Horizontal</enum></property>
+          <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>16</width><height>0</height></size></property>
+         </spacer>
+        </item>
+        <item>
          <widget class="QLabel" name="PowerEstimateLabel">
-          <property name="text"><string>    Power at 10 Hz, from the calibration file</string></property>
+          <property name="text"><string>Power at 10 Hz, default calibration file</string></property>
           <property name="role" stdset="0"><string>small</string></property>
          </widget>
         </item>
@@ -401,12 +408,6 @@ closes the shutter and stops the Q-switch.</string></property>
         <item>
          <widget class="QPushButton" name="laserSaveButton">
           <property name="text"><string>Save configuration in laser (&gt;sav1)</string></property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="laserSaveNote">
-          <property name="text"><string>The laser stores its present configuration.</string></property>
-          <property name="role" stdset="0"><string>small</string></property>
          </widget>
         </item>
         <item>
@@ -453,7 +454,7 @@ closes the shutter and stops the Q-switch.</string></property>
         </item>
         <item>
          <widget class="QLineEdit" name="terminalInputLineEdit">
-          <property name="placeholderText"><string>without the &gt;, e.g. cg; Enter sends</string></property>
+          <property name="placeholderText"><string>without the &gt;, e.g. cg (Enter sends)</string></property>
           <property name="role" stdset="0"><string>log</string></property>
          </widget>
         </item>
@@ -461,8 +462,8 @@ closes the shutter and stops the Q-switch.</string></property>
       </item>
       <item>
        <widget class="QLabel" name="terminalNote">
-        <property name="text"><string>While on, every other control on this tab is locked. Switching it off
-puts the laser in standby (&gt;s) and reads its settings back.</string></property>
+        <property name="text"><string>While on, all controls above but Save configuration are locked (BLACS requests
+still run). Switching it off puts the laser in standby (&gt;s) and reads it back.</string></property>
         <property name="role" stdset="0"><string>small</string></property>
        </widget>
       </item>

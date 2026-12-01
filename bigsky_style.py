@@ -16,7 +16,7 @@ The state badges (LAMPS, SHUTTER, ...) get their colour from SingleLaserControll
 #   ground  window ground      panel  raised panels / buttons   well  inputs, the log
 #   ink     text               label  secondary text            dim   disabled text
 #   rule    1 px separators    hover  pointer-over fill         edge  border of a live box or button
-#   path    selection          fault  errors
+#   path    selection
 T = {
     "ground": "#E9E7E3",
     "panel": "#F6F5F2",
@@ -28,16 +28,15 @@ T = {
     "edge": "#857F77",
     "hover": "#ECEAE5",
     "path": "#0B6E9E",
-    "fault": "#C42B21",
 }
 
-# Font roles: (face, size in pt, weight). Faces: display = Bahnschrift (headings, the state badges),
+# Font roles: (face, size in pt, weight); section headings are the QGroupBox rule below.
+# Faces: display = Bahnschrift (headings, the state badges),
 # sans = Segoe UI (everything else), mono = Cascadia Mono (the logs).
 ROLES = {
     "body": ("sans", 10.0, 400),
     "small": ("sans", 9.0, 400),
     "title": ("display", 16.0, 600),
-    "heading": ("display", 11.5, 400),
     "state": ("display", 11.0, 600),
     "job": ("display", 12.0, 400),
     "log": ("mono", 9.5, 400),
@@ -76,7 +75,6 @@ def build_qss(faces):
         '*[role="%s"] { font-family: "%s"; font-size: %spt; font-weight: %d; }'
         % (name, faces[face], pt, weight) for name, (face, pt, weight) in ROLES.items())
     return """
-QWidget { color: %(ink)s; }
 QMainWindow { background: %(ground)s; }
 QToolTip { background: %(panel)s; color: %(ink)s; border: 1px solid %(rule)s; padding: 4px 6px; }
 """ % t + roles + """
@@ -91,7 +89,7 @@ QTabBar::tab:!selected:hover { background: %(hover)s; }
 
 QGroupBox {
     border: none; border-top: 1px solid %(rule)s;
-    margin-top: 24px; padding-top: 6px;
+    margin-top: 22px; padding-top: 4px;
     font-family: "%(display)s"; font-size: 11.5pt;
 }
 QGroupBox::title {
@@ -105,8 +103,9 @@ QPushButton {
     padding: 5px 12px; min-height: 18px;
 }
 QPushButton:hover { background: %(hover)s; border-color: %(label)s; }
-QPushButton:pressed, QPushButton:checked { background: %(well)s; border: 2px solid %(ink)s; padding: 4px 11px; }
+QPushButton:pressed { background: %(well)s; border: 2px solid %(ink)s; padding: 4px 11px; }
 QPushButton:focus { border: 2px solid %(ink)s; padding: 4px 11px; }
+QPushButton:checked { background: %(ink)s; color: %(well)s; border: 2px solid %(ink)s; padding: 4px 11px; }
 QPushButton:disabled { color: %(dim)s; background: %(ground)s; border-color: %(rule)s; }
 
 QLineEdit {
@@ -159,6 +158,7 @@ def apply(app):
         pal.setColor(role, c(T[key]))
     for role in (QtGui.QPalette.Text, QtGui.QPalette.ButtonText, QtGui.QPalette.WindowText):
         pal.setColor(QtGui.QPalette.Disabled, role, c(T["dim"]))
+    pal.setColor(QtGui.QPalette.Disabled, QtGui.QPalette.Base, c(T["ground"]))   # a disabled box is grey
     app.setPalette(pal)
     f = QtGui.QFont(faces["sans"])
     f.setPointSizeF(ROLES["body"][1])

@@ -5,7 +5,8 @@ from PyQt5.QtWidgets import (QMainWindow, QApplication, QPushButton,
  QLineEdit, QTextBrowser)
 from PyQt5.QtGui import QIcon, QPixmap
 from PyQt5.QtCore import pyqtSlot, pyqtSignal, QObject
-from BigSkyControllerAmbitious import READ_GAP_S, read_reply, SingleLaserController, RemoteRefused
+from BigSkyControllerAmbitious import (READ_GAP_S, read_reply, SingleLaserController, RemoteRefused,
+                                       Ui_Widget, setLogMinimumHeight)
 import serial.tools.list_ports
 import ctypes
 import pickle
@@ -222,17 +223,32 @@ class BigSkyHub(QMainWindow):
     self.setCentralWidget(self.table_widget)
     self.zmqServer.start()
 
-    # Default size: what a laser tab needs (its log shows 6 lines), at least 760 px wide, never
-    # more than the screen; the window opens at the screen's top left, title bar on screen.
+    # Default size: what a laser tab needs, whether or not one is open yet (no jump when the
+    # first one opens), at least 760 px wide, never more than the screen; the window opens at
+    # the screen's top left, title bar on screen.
     self._fitToContent()
 
     self.show()
 
   def _fitToContent(self):
-    hint = self.sizeHint()
+    """Size the window for a laser tab. At the lab's start only Home exists, so a bare copy of
+    the laser tab's widgets (GuiBigSkyWidget.ui, no controller, no port) is measured as a tab,
+    then removed. Height: the tab's minimum (log LOG_MIN_LINES lines) plus EXTRA_LOG_LINES."""
+    EXTRA_LOG_LINES = 0      # 0: the window opens at its minimum height (about 950 px at 150 %)
+    tabs = self.table_widget.tabs
+    page = QWidget(); ui = Ui_Widget(); ui.setupUi(page)
+    setLogMinimumHeight(ui.terminalOutputTextBrowser)
+    for badge in (ui.overallStatusLabel, ui.temperatureStatusLabel, ui.lampStatusLabel,
+                  ui.shutterStatusLabel, ui.qSwitchStatusLabel):     # the badges' padding counts
+      SingleLaserController._setLabelColor(None, badge, bg="#D3D3D3", fg="black")
+    tabs.addTab(page, "measure")
+    minimum = self.minimumSizeHint(); hint = self.sizeHint()
+    tabs.removeTab(tabs.indexOf(page)); page.deleteLater()
+    extra = EXTRA_LOG_LINES * ui.terminalOutputTextBrowser.fontMetrics().lineSpacing()
     area = QApplication.primaryScreen().availableGeometry()
     frame = 40     # title bar and border, logical px (the frame does not exist before show)
-    self.resize(min(max(hint.width(), 760), area.width()), min(hint.height(), area.height() - frame))
+    self.resize(min(max(hint.width(), 760), area.width()),
+                min(minimum.height() + extra, area.height() - frame))
     self.move(area.topLeft())
 
   def _onZmqLog(self, msg):
@@ -303,6 +319,7 @@ class HomeTab(QWidget):
     logLayout = QVBoxLayout(logBox)
     logLayout.setContentsMargins(0, 4, 0, 0)
     self.text = QTextBrowser()
+    self.text.document().setDefaultStyleSheet("p { margin: 0px; }")    # single-spaced log
     self.text.setProperty('role', 'log')
     logLayout.addWidget(self.text)
     root.addWidget(logBox, 1)
