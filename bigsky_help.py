@@ -102,8 +102,8 @@ SECTIONS = [
          "row. Off in no-laser mode."),
         ("openTab", "Open tab",
          "Opens the laser's COM port, reads its settings and temperature, and opens it to "
-         "BLACS under its connection name (LASER_SN_TO_CONNECTION in HugeSkyController.pyw, "
-         "else SN_<serial>)."),
+         "BLACS under its connection name; the Home log shows that name (YAG_1 for the "
+         "laser BLACS drives, SN_<serial> for any other)."),
         ("saveButton", "Save tab names",
          "Writes the tab names to laserNames.pkl, by serial number. A tab opened with an empty "
          "name is called test<N>."),
