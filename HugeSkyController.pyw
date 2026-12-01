@@ -238,7 +238,7 @@ class BigSkyHub(QMainWindow):
     """Size the window for a laser tab. At the lab's start only Home exists, so a bare copy of
     the laser tab's widgets (GuiBigSkyWidget.ui, no controller, no port) is measured as a tab,
     then removed. Height: the tab's minimum (log LOG_MIN_LINES lines) plus EXTRA_LOG_LINES."""
-    EXTRA_LOG_LINES = 0      # 0: the window opens at its minimum height (about 850 px at 150 %)
+    EXTRA_LOG_LINES = 0      # 0: the window opens at its minimum height (about 820 px at 150 %)
     tabs = self.table_widget.tabs
     page = QWidget(); ui = Ui_Widget(); ui.setupUi(page)
     setLogMinimumHeight(ui.terminalOutputTextBrowser)

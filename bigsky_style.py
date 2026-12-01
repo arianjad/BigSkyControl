@@ -109,7 +109,7 @@ QPushButton:focus, QPushButton:checked:focus { border: 3px solid %(path)s; paddi
 QPushButton:disabled { color: %(dim)s; background: %(ground)s; border-color: %(rule)s; }
 QPushButton[role="job"] { padding: 7px 12px; min-height: 22px; border-color: %(ink)s; }
 QPushButton[role="job"]:pressed { padding: 6px 11px; }
-QPushButton[role="job"]:focus { padding: 5px 10px; }
+QPushButton[role="job"]:focus { border: 3px solid %(path)s; padding: 5px 10px; }
 QPushButton[role="job"]:disabled { border-color: %(rule)s; }
 QMenuBar { background: %(ground)s; }
 QMenuBar::item { padding: 3px 10px; background: transparent; }

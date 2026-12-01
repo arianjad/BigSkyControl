@@ -39,7 +39,9 @@ SECTIONS = [
          "The lamps fire by themselves. Below 37 °C the tab runs one warm-up, then none until "
          "the laser was back at 39 °C. A laser with lamps, shutter and Q-switch all on is left "
          "alone. The temperature is read every 60 s. BLACS can tick this box too. It keeps "
-         "working while Type commands is on; a serial disconnect unticks it."),
+         "working while Type commands is on; a serial disconnect unticks it. Before the first "
+         "temperature read (TEMP: not read) the laser counts as cold: ticking the box starts "
+         "a warm-up at once."),
     ]),
     ("steps", "Step by step", [
         ("lampStatusLabel", "LAMPS, SHUTTER, Q-SWITCH",
@@ -100,7 +102,8 @@ SECTIONS = [
          "row. Off in no-laser mode."),
         ("openTab", "Open tab",
          "Opens the laser's COM port, reads its settings and temperature, and opens it to "
-         "BLACS under its connection name (serial number 023 is YAG_1, any other SN_<serial>)."),
+         "BLACS under its connection name (LASER_SN_TO_CONNECTION in HugeSkyController.pyw, "
+         "else SN_<serial>)."),
         ("saveButton", "Save tab names",
          "Writes the tab names to laserNames.pkl, by serial number. A tab opened with an empty "
          "name is called test<N>."),
