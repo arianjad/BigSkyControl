@@ -133,7 +133,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
       self.updateFreq()
       # Always-on temperature polling (60s interval, safe no-op if serial disconnects)
       self.tempPollTimer.start(60000)
-    else: self.label.setText("Laser not found. This is a dummy GUI\n"+self.labelString)
+    else: self.label.setText(self.labelString + ": a dummy tab with no serial link")
 
     self.frequencyDoubleSpinBox.setEnabled(not(self.flashLampMode));
     self.frequencyConfirmationButton.setEnabled(not(self.flashLampMode))
@@ -142,6 +142,10 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     #Connecting signals to slots
     self.frequencyDoubleSpinBox.valueChanged.connect(self.setFrequency)
     self.frequencyDoubleSpinBox.editingFinished.connect(self.setFrequency)
+    # Enter in the pulse-rate or voltage box does what that box's Set button does. returnPressed,
+    # not editingFinished: that one also fires when the box loses focus.
+    self.frequencyDoubleSpinBox.lineEdit().returnPressed.connect(self.confirmFrequencySetting)
+    self.flashLampVoltageSpinBox.lineEdit().returnPressed.connect(self.confirmVoltageSetting)
     self.qSwitchRadioButton_0.clicked.connect(self.setQSwitchInternal)
     self.qSwitchRadioButton_1.clicked.connect(self.setQSwitchBurst)
     self.qSwitchRadioButton_2.clicked.connect(self.setQSwitchExternal)
@@ -160,7 +164,6 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
 
     #Compound controls
     self.warmupButton.clicked.connect(self.startWarmup)
-    self.startLasingButton.setText("Arm External")
     self.startLasingButton.clicked.connect(self.startLaser)
     self.fullStopButton.clicked.connect(self.stopLaser)
 
@@ -171,6 +174,11 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     self.terminalInputLineEdit.textChanged.connect(self.updateTerminalCommand)
     self.terminalInputLineEdit.returnPressed.connect(self.sendTerminalCommand)
     self.terminalInputLabel.setEnabled(False); self.terminalInputLineEdit.setEnabled(False)
+
+    # The log shows at least 6 lines however small the window gets.
+    self.terminalOutputTextBrowser.ensurePolished()
+    fm = self.terminalOutputTextBrowser.fontMetrics()
+    self.terminalOutputTextBrowser.setMinimumHeight(6 * fm.lineSpacing() + 12)
 
 
   # --- Serial I/O gateway ---
@@ -232,7 +240,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
       pass
 
     # Update GUI
-    self.label.setText("DISCONNECTED \u2014 " + self.labelString)
+    self.label.setText(self.labelString + ": serial link down, a reconnect try every 5 s")
     self.terminalOutputTextBrowser.append(
         "<p style='color: red'>Serial disconnected: %s</p>" % reason)
     self.updateAllStatusIndicators()
@@ -586,6 +594,7 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
       self.updateFreq()
     else:
       self.terminalEnabled=True;
+    self.toggleInputButton.setChecked(self.terminalEnabled)
     self.terminalInputLabel.setEnabled(self.terminalEnabled); self.terminalInputLineEdit.setEnabled(self.terminalEnabled)
     self.qSwitchRadioButton_0.setEnabled(not(self.terminalEnabled)); self.qSwitchRadioButton_1.setEnabled(not(self.terminalEnabled)); self.qSwitchRadioButton_2.setEnabled(not(self.terminalEnabled))
     self.flashLampRadioButton_0.setEnabled(not(self.terminalEnabled)); self.flashLampRadioButton_1.setEnabled(not(self.terminalEnabled))
@@ -646,7 +655,6 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     self.terminalOutputTextBrowser.append("<p style='color: green'>"+response.strip('\r\n')+"</p>")
     tiempo = time.strftime("%d %b %Y %H:%M:%S", time.localtime())
     print("time = {t}".format(t=tiempo))
-    self.temperatureOutput.setText(str(temp)+" C")
     self.lastUpdateOutput.setText(str(tiempo))
     self._updateTemperatureStatusColor()
 
@@ -720,31 +728,31 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
     if self.activeStatus:
       self.lampStatusLabel.setText("LAMPS: FIRING")
       self._setLabelColor(self.lampStatusLabel, bg="#90EE90", fg="black")
-      self.lampToggleButton.setText("DEACTIVATE LAMPS")
+      self.lampToggleButton.setText("Lamps off: standby (>s)")
     else:
       self.lampStatusLabel.setText("LAMPS: STANDBY")
       self._setLabelColor(self.lampStatusLabel, bg="#D3D3D3", fg="black")
-      self.lampToggleButton.setText("ACTIVATE LAMPS")
+      self.lampToggleButton.setText("Lamps on (>a)")
 
     #Shutter status
     if self.shutterStatus:
       self.shutterStatusLabel.setText("SHUTTER: OPEN")
       self._setLabelColor(self.shutterStatusLabel, bg="#FFA500", fg="black")
-      self.shutterToggleButton.setText("CLOSE SHUTTER")
+      self.shutterToggleButton.setText("Close shutter (>r0)")
     else:
       self.shutterStatusLabel.setText("SHUTTER: CLOSED")
       self._setLabelColor(self.shutterStatusLabel, bg="#D3D3D3", fg="black")
-      self.shutterToggleButton.setText("OPEN SHUTTER")
+      self.shutterToggleButton.setText("Open shutter (>r1)")
 
     #Q-Switch status
     if self.qSwitchStatus:
       self.qSwitchStatusLabel.setText("Q-SWITCH: ARMED")
       self._setLabelColor(self.qSwitchStatusLabel, bg="#FF6347", fg="white")
-      self.qSwitchToggleButton.setText("DISARM Q-SWITCH")
+      self.qSwitchToggleButton.setText("Disarm Q-switch (>sq)")
     else:
       self.qSwitchStatusLabel.setText("Q-SWITCH: DISABLED")
       self._setLabelColor(self.qSwitchStatusLabel, bg="#D3D3D3", fg="black")
-      self.qSwitchToggleButton.setText("ARM Q-SWITCH")
+      self.qSwitchToggleButton.setText("Arm Q-switch (>pq)")
 
     #Overall status
     if not self.serialConnected:
@@ -784,18 +792,19 @@ class SingleLaserController(QtWidgets.QWidget, Ui_Widget):
 
   def _setLabelColor(self, label, bg, fg):
     label.setStyleSheet(
-        "background-color: %s; color: %s; padding: 4px; border: 1px solid gray;" % (bg, fg))
+        "background-color: %s; color: %s; padding: 4px 8px; border: 1px solid #857F77;"
+        " border-radius: 3px;" % (bg, fg))
 
   def _updateTemperatureStatusColor(self):
     temp = self.lastTemperature
     if temp < self.TEMP_COLD:
-      self.temperatureStatusLabel.setText("TEMP: %.1f C (COLD)" % temp)
+      self.temperatureStatusLabel.setText("TEMP: %.1f °C (COLD)" % temp)
       self._setLabelColor(self.temperatureStatusLabel, bg="#87CEEB", fg="black")
     elif temp < self.TEMP_OPERATING:
-      self.temperatureStatusLabel.setText("TEMP: %.1f C (WARMING)" % temp)
+      self.temperatureStatusLabel.setText("TEMP: %.1f °C (WARMING)" % temp)
       self._setLabelColor(self.temperatureStatusLabel, bg="#FFD700", fg="black")
     else:
-      self.temperatureStatusLabel.setText("TEMP: %.1f C (OK)" % temp)
+      self.temperatureStatusLabel.setText("TEMP: %.1f °C (OK)" % temp)
       self._setLabelColor(self.temperatureStatusLabel, bg="#90EE90", fg="black")
 
   def startWarmup(self):

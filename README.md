@@ -14,19 +14,17 @@ Like the old Big Sky Gui, but capable of controlling multiple lasers
 <img width="458" height="269" alt="image" src="https://github.com/user-attachments/assets/d1972fc9-98da-4e4e-95f1-1e3e7476e446" />
 
 **GUI Overview:**
-The Big Sky lasers are generally controlled through a set of commands, a subset of which have been implemented into the GUI shown above. At the top, the Q-switch and flashlamps can be set to trigger internally or externally. In the context of a CRIS/RISE run, we'll want to trigger externally via a Quantum Composer pulse generator.
+The window opens at the size its content needs (about 760 x 1070 px at 150 % scaling) and has one tab per laser plus a Home tab.
 
-To the right of these radio buttons is a spin box that allows you to adjust the laser’s pulse rate. This only applies if the flashlamp is triggering internally. The option is disabled otherwise.
- 
-Below the trigger settings are controls for adjusting the flashlamp voltage. This is how the output power is adjusted.  Typically, the YAG should start lasing at around 750V, and the power output may become unstable around 1200V, so you will likely want to work within that range.
+- **Home:** one row per laser found on the COM ports (port, serial number, tab name, Open tab), then Scan COM ports for lasers (writes `>sn` to every COM port except COM10 and COM11), Save tab names (`laserNames.pkl`), and the log of lasers, tabs and the BLACS link.
+- **Start and stop** (top of a laser tab): the overall state and temperature badges, then Warm up (lamps on the internal trigger, shutter closed), Arm external (lamps on the external trigger, Q-switch trigger internal, shutter open, Q-switch on) and Full stop (standby, `>s`). The words under each button list its steps. Keep warm starts a warm-up when the laser is below 37 °C.
+- **Step by step:** each badge (lamps, shutter, Q-switch) sits next to the button that changes it, with its command (`>a`, `>r1`, `>pq`, ...). Each needs the one above it on. Single pulse (`>oq`) works with lamps on, shutter open, Q-switch off and the Q-switch trigger internal.
+- **Triggers, pulse rate and voltage:** the Q-switch trigger (internal, burst, external) and the lamp trigger (internal, external) change only in standby. The pulse rate applies only to the internal lamp trigger. Enter in the pulse-rate or voltage box does what its Set button does. The flashlamp voltage sets the output power: the YAG starts lasing near 750 V and may become unstable near 1200 V. Below it: the lamp energy the laser reports, and a power estimate from the laser's calibration file in `CalibrationFiles/` (`CalibrationDataBigSky<serial>.csv`, else the default `CalibrationDataBigSky.csv`). Save configuration in laser sends `>sav1`.
+- **Laser log:** every command sent and every answer. Type commands sends your own commands (without the `>`); while it is on, the other controls are locked, and switching it off puts the laser in standby and reads its settings back.
 
-A calibration curve is plotted on the right side of the GUI, showing the average power at a pulse rate of 50 Hz, as a function of the flashlamp voltage. The calibration data is pulled from per-laser CSVs in `CalibrationFiles/` (e.g. `CalibrationDataBigSky082.csv`, `CalibrationDataBigSky261.csv`, plus a default `CalibrationDataBigSky.csv` fallback). Each laser head should have its own calibration file named with its serial number, as they all differ slightly. It’s probably also a good idea to re-calibrate periodically as the laser ages. If a per-SN file is missing, the default is used and a message is printed to the terminal.
- 
-To fire the laser, 3 conditions must be met: 1) The flashlamp must be firing (terminal command "a"), 2) the shutter must be open ("r1" to open shutter, "r0" to close it), and 3), the q-switch must be pulsed ("pq" for continuous pulsing). These operations are all carried out in succession with the START button. But just so you know…
+To fire the laser, 3 conditions must be met: 1) the flashlamp must be firing (`>a`), 2) the shutter must be open (`>r1`; `>r0` closes it), and 3) the Q-switch must be pulsed (`>pq` for continuous pulsing). Arm external does all three in turn. Full stop (`>s`) closes the shutter and stops both the flashlamp and the Q-switch. Closing a laser's tab, or the window, does the same for that laser.
 
-The beam can be stopped with the giant stop button ("s"), which will close the shutter and de-activate both the flashlamp and the q-switch.
-
-At the bottom of the GUI is the option to send terminal commands directly to the laser. This should not be necessary, but the list of commands is attached just in case.
+The full command list: `CommandsForBigSky.pdf`.
 
 **External Triggering:**
 The trigger signals should be TTL high. The optimal delay between flashlamp and q-switch triggers is about 135μs. Our pulse widths are 1 μs long, and this seems to work fine. The pulse rate should be no higher than 56 Hz

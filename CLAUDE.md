@@ -6,6 +6,7 @@ The Big Sky Nd:YAG GUI on the BeamBox lab PC: one window per laser, and the link
 
 - **Two files do the work.** `HugeSkyController.pyw` is the hub: it finds lasers on the COM ports, opens one tab per laser, and runs the BLACS link. `BigSkyControllerAmbitious.py` is one laser's tab (`SingleLaserController`): serial I/O, the buttons, the keep-warm rule, and the handlers BLACS's requests end up in.
 - **The `.ui` file and the code are coupled by name.** `GuiBigSkyWidget.ui` is loaded with `uic.loadUiType`; each widget's `objectName` becomes `self.<name>`. Rename on both sides or the tab fails with `AttributeError`.
+- **The look is `bigsky_style.py`**: a copy of the rastering GUI's light theme (colour tokens, Bahnschrift headings, Segoe UI body, Cascadia Mono logs) and its high-DPI start-up settings, applied in `HugeSkyController.pyw`'s main. A widget's font comes from its `role` property (set in the `.ui`); a badge's colour from `_setLabelColor`. Notes under the controls are broken into lines by hand (no word wrap), so the window's minimum size is one at which nothing is clipped.
 - **All serial I/O goes through `_sendCommand`.** It returns the answer or `None` and handles a dead port (`_handleDisconnect`, then a reconnect try every 5 s). Raw `self.ser` calls exist only in `_sendCommand`, `_attemptReconnect`, `_handleDisconnect` and `safeExit`. The laser sends `\r\n` before its answer, not after. A read ends `READ_GAP_S` (50 ms) after the last byte, and reads once more if only the CR LF came (`read_reply`); the input is cleared before each command.
 - **The laser's order.** Lamps (`>a`) before shutter (`>r1`); Q-switch (`>pq`) only with lamps and shutter on; lamp mode (`>lpm0/1`) and Q-switch mode (`>qsm0/1/2`) change only in standby (`>s`). Full command list: `CommandsForBigSky.pdf`; the ones in use are in the code.
 - **Jobs report the step that failed.** Arm (`startLaser`): standby, lamp mode external, Q-switch mode internal, lamps, shutter, Q-switch. Warm-up: standby, lamp mode internal, lamps. Stop: standby. Each step needs an answer from the laser, and a mode step needs the read-back to match. A job stops at the first failed step and returns words like "arm failed at step 5 of 6 (shutter open, >r1): the laser did not answer >r1".
@@ -16,7 +17,7 @@ The Big Sky Nd:YAG GUI on the BeamBox lab PC: one window per laser, and the link
 
 ## What can hurt
 
-- **The hub writes `>sn` to every COM port** when it starts and on "Refresh Connections", except the ports in `NOT_LASERS` (COM10 the Quantum Composer, COM11 the PrawnBlaster), so it can start before or after BLACS. A new instrument on another COM port gets those bytes: add its port there. `--no-laser` opens no COM port.
+- **The hub writes `>sn` to every COM port** when it starts and on "Scan COM ports for lasers", except the ports in `NOT_LASERS` (COM10 the Quantum Composer, COM11 the PrawnBlaster), so it can start before or after BLACS. A new instrument on another COM port gets those bytes: add its port there. `--no-laser` opens no COM port.
 - **The lab runs the GUI from the main folder `GUIs\BigSkyControl`.** Editing files there or switching its branch changes the running program's next start. Work in a git worktree.
 - **A BLACS request moves the laser**: lamps fire, the shutter opens. The ports bind on all network interfaces, so anything that reaches this PC on 55540 can do the same.
 - **Closing a tab or the hub sends `>s`** (standby) to that laser.
@@ -24,7 +25,7 @@ The Big Sky Nd:YAG GUI on the BeamBox lab PC: one window per laser, and the link
 
 ## How we build
 
-- **Upstream first.** When unsure, do it as RaX's Big Sky GUI does (`git show upstream/main:<file>`) and say so. What this fork changes: the step reports, `>lpm1` (upstream sends `>>lpm1`), the keep-warm rule that spares an armed laser and does not pause for BLACS, `--no-laser`, our `laserNames.pkl`, the three extra PUB values (`lamp_mode`, `qswitch_mode`, `keep_warm`), `failed_at_step` answers, PUB on its own thread.
+- **Upstream first.** When unsure, do it as RaX's Big Sky GUI does (`git show upstream/main:<file>`) and say so. What this fork changes: the step reports, `>lpm1` (upstream sends `>>lpm1`), the keep-warm rule that spares an armed laser and does not pause for BLACS, `--no-laser`, our `laserNames.pkl`, the three extra PUB values (`lamp_mode`, `qswitch_mode`, `keep_warm`), `failed_at_step` answers, PUB on its own thread, the window layout and look (`bigsky_style.py`, Enter in the pulse-rate or voltage box sends it).
 - **The laser is the judge.** The GUI refuses only what the laser's order needs and a read-back that differs. Other ideas for checks go to the beambox-daq `TODO.md` as questions with default "not built".
 - **The wire belongs to both sides.** A change to a name, code or port (`_COMMANDS` in `HugeSkyController.pyw`, `SingleLaserController._remoteDo`) goes together with BLACS's Big Sky device in beambox-daq; an old BLACS talking to a new GUI gets `unknown_action`.
 - **A GUI change reaches the widget.** A handler that changes the laser's state also sets its radio button, checkbox or label: a BLACS request or a reconnect has no click to do it.

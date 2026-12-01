@@ -1,7 +1,8 @@
 import os
 import sys
 from PyQt5.QtWidgets import (QMainWindow, QApplication, QPushButton,
- QWidget, QAction, QTabWidget,QVBoxLayout, QGridLayout, QTabBar, QLineEdit, QTextBrowser)
+ QWidget, QAction, QTabWidget,QVBoxLayout, QHBoxLayout, QGridLayout, QGroupBox, QLabel, QTabBar,
+ QLineEdit, QTextBrowser)
 from PyQt5.QtGui import QIcon, QPixmap
 from PyQt5.QtCore import pyqtSlot, pyqtSignal, QObject
 from BigSkyControllerAmbitious import READ_GAP_S, read_reply, SingleLaserController, RemoteRefused
@@ -10,6 +11,7 @@ import ctypes
 import pickle
 import threading
 import concurrent.futures
+import bigsky_style
 
 # The BLACS link speaks RaX's RemoteControl protocol v2: REQ/REP for requests, PUB/SUB for the
 # live values. zmq_v2 is RaX's file, in the beambox-daq package bbx_zmq. Install once into this
@@ -212,9 +214,6 @@ class BigSkyHub(QMainWindow):
     super().__init__()
     self.setWindowTitle('Big Sky Controller Hub' + (' (no laser)' if noLaser else ''))
     self.setWindowIcon(QIcon('BigSkyDesktopIcon.ico'))
-    self.left = 0; self.width = 900
-    self.top = 0 ; self.height = 800
-    self.setGeometry(self.left, self.top, self.width, self.height)
 
     # BLACS link; lasers are added to it as their tabs open
     self.zmqServer = BigSkyZmqServer(parent=self)
@@ -223,7 +222,18 @@ class BigSkyHub(QMainWindow):
     self.setCentralWidget(self.table_widget)
     self.zmqServer.start()
 
+    # Default size: what a laser tab needs (its log shows 6 lines), at least 760 px wide, never
+    # more than the screen; the window opens at the screen's top left, title bar on screen.
+    self._fitToContent()
+
     self.show()
+
+  def _fitToContent(self):
+    hint = self.sizeHint()
+    area = QApplication.primaryScreen().availableGeometry()
+    frame = 40     # title bar and border, logical px (the frame does not exist before show)
+    self.resize(min(max(hint.width(), 760), area.width()), min(hint.height(), area.height() - frame))
+    self.move(area.topLeft())
 
   def _onZmqLog(self, msg):
     """Append BLACS link messages to the home tab's text browser."""
@@ -241,7 +251,6 @@ class HomeTab(QWidget):
     try:
         with open('laserNames.pkl','rb') as file: self.laserNames=pickle.load(file); file.close()
     except: self.laserNames={}
-    self.layout = QGridLayout(self)
     self.buttons=[]
     self.devices=[]
     self.serialNumbers=[]
@@ -249,26 +258,64 @@ class HomeTab(QWidget):
     self.processes={}
     self._parentWidget = parent  # store ref for connecting new buttons
 
+    # Top to bottom: one row per laser found, the scan and save buttons, the log.
+    root = QVBoxLayout(self)
+    root.setContentsMargins(12, 8, 12, 8)
+    root.setSpacing(4)
+    lasersBox = QGroupBox('Lasers on the COM ports')
+    self.lasersGrid = QGridLayout(lasersBox)
+    self.lasersGrid.setContentsMargins(0, 4, 0, 4)
+    self.lasersGrid.setHorizontalSpacing(12)
+    self.lasersGrid.setVerticalSpacing(4)
+    self.lasersGrid.setColumnStretch(2, 1)
+    for col, words in enumerate(('Port', 'Serial no.', 'Tab name (saved by serial no.)')):
+      head = QLabel(words); head.setProperty('role', 'small')
+      self.lasersGrid.addWidget(head, 0, col)
+    self.noLaserLabel = QLabel('None found yet.' if scan else
+                               'None: no-laser mode, no COM port is opened. A dummy YAG_1 tab is open.')
+    self.lasersGrid.addWidget(self.noLaserLabel, 1, 0, 1, 4)
+    root.addWidget(lasersBox)
+
     # Initial scan (it opens every COM port and writes >sn: not in the no-laser mode)
     if scan:
       self._scanPorts()
 
-    # Bottom row: text browser, refresh button, save button
-    bottomRow = len(self.buttons)
-    self.text = QTextBrowser()
-    self.layout.addWidget(self.text, bottomRow, 0)
-    btnLayout = QVBoxLayout()
-    self.refreshButton = QPushButton('Refresh Connections')
-    self.refreshButton.setStyleSheet("background-color: #E3F2FD; font-weight: bold;")
+    btnRow = QHBoxLayout()
+    btnRow.setSpacing(8)
+    self.refreshButton = QPushButton('Scan COM ports for lasers')
     self.refreshButton.pressed.connect(self.refreshConnections)
     self.refreshButton.setEnabled(scan)     # the refresh scans (opens) the COM ports
-    btnLayout.addWidget(self.refreshButton)
-    self.saveButton = QPushButton('Save Labels')
+    btnRow.addWidget(self.refreshButton)
+    self.saveButton = QPushButton('Save tab names')
     self.saveButton.pressed.connect(self.saveLabels)
-    btnLayout.addWidget(self.saveButton)
-    btnContainer = QWidget()
-    btnContainer.setLayout(btnLayout)
-    self.layout.addWidget(btnContainer, bottomRow, 1)
+    btnRow.addWidget(self.saveButton)
+    btnRow.addStretch(1)
+    root.addLayout(btnRow)
+    scanNote = QLabel(
+        ('The scan writes >sn to every COM port except %s (other instruments)\n'
+         'and the lasers already listed. ' % ', '.join(sorted(NOT_LASERS)) if scan else
+         'No-laser mode: the scan is off. ') +
+        'Save writes the tab names to laserNames.pkl.')
+    scanNote.setProperty('role', 'small')     # lines broken by hand: no word wrap
+    root.addWidget(scanNote)
+
+    logBox = QGroupBox('Log: lasers, tabs, BLACS link')
+    logLayout = QVBoxLayout(logBox)
+    logLayout.setContentsMargins(0, 4, 0, 0)
+    self.text = QTextBrowser()
+    self.text.setProperty('role', 'log')
+    logLayout.addWidget(self.text)
+    root.addWidget(logBox, 1)
+
+  def _addLaserRow(self, dev, sn, labelEdit, btn):
+    """One row of the lasers list: port, serial number, tab-name box, open button."""
+    self.noLaserLabel.hide()
+    row = len(self.buttons)        # row 0 is the column heads
+    self.lasersGrid.addWidget(QLabel(dev), row, 0)
+    self.lasersGrid.addWidget(QLabel(sn), row, 1)
+    labelEdit.setPlaceholderText('a name for the tab (empty: test<N>)')
+    self.lasersGrid.addWidget(labelEdit, row, 2)
+    self.lasersGrid.addWidget(btn, row, 3)
 
   def _scanPorts(self):
     """Scan COM ports for BigSky lasers. Adds new ones to the button list."""
@@ -291,14 +338,13 @@ class HomeTab(QWidget):
           sn = response.strip('s// number\r\n')
           self.serialNumbers += [sn]
           self.devices += [dev]
-          btn = QPushButton('launch %s ; SN %s' % (dev, sn))
+          btn = QPushButton('Open tab')
           self.buttons += [btn]
           if sn in self.laserNames.keys():
             self.labelLineEdits += [QLineEdit(self.laserNames[sn])]
           else:
             self.labelLineEdits += [QLineEdit('')]
-          self.layout.addWidget(self.buttons[-1], len(self.buttons)-1, 0)
-          self.layout.addWidget(self.labelLineEdits[-1], len(self.buttons)-1, 1)
+          self._addLaserRow(dev, sn, self.labelLineEdits[-1], btn)
         else:
           ser.close()
       except Exception as e:
@@ -319,13 +365,6 @@ class HomeTab(QWidget):
       for i in range(prevCount, newCount):
         self.buttons[i].pressed.connect(lambda i=i: tableWidget.createTab(i))
 
-    # Move bottom row widgets down to make room
-    bottomRow = len(self.buttons)
-    self.layout.addWidget(self.text, bottomRow, 0)
-    btnContainer = self.layout.itemAtPosition(prevCount if prevCount > 0 else 0, 1)
-    if btnContainer:
-      self.layout.addWidget(btnContainer.widget(), bottomRow, 1)
-
     if found > 0:
       self.text.append("<p style='color: green'>Found %d new laser(s).</p>" % found)
     else:
@@ -334,7 +373,7 @@ class HomeTab(QWidget):
     for i in range(len(self.buttons)):
       self.laserNames[self.serialNumbers[i]]=self.labelLineEdits[i].text()
     with open('laserNames.pkl','wb') as file: pickle.dump(self.laserNames, file); file.close()
-    self.text.append('laser names saved to file.')
+    self.text.append('Tab names saved to laserNames.pkl.')
 
 class MyTableWidget(QWidget):
   def __init__(self, parent, noLaser=False):
@@ -431,7 +470,9 @@ class MyTableWidget(QWidget):
 
 if __name__ == '__main__':
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(u'BigSkyControllerHub')
+    bigsky_style.setup_high_dpi()     # before the QApplication exists
     app = QApplication(sys.argv)
+    bigsky_style.apply(app)
     window = BigSkyHub(noLaser='--no-laser' in sys.argv[1:])
     app.aboutToQuit.connect(lambda: (window.zmqServer.stop(), window.table_widget.safeExit()))
     sys.exit(app.exec_())

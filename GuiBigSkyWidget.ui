@@ -1,640 +1,494 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- One laser's tab (SingleLaserController). Each objectName is self.<name> in
+     BigSkyControllerAmbitious.py: rename on both sides. Fonts come from the "role" property
+     (bigsky_style.py); the badge colours from SingleLaserController._setLabelColor. -->
 <ui version="4.0">
  <class>Form</class>
  <widget class="QWidget" name="Form">
   <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>774</width>
-    <height>950</height>
-   </rect>
+   <rect><x>0</x><y>0</y><width>760</width><height>900</height></rect>
   </property>
-  <property name="windowTitle">
-   <string>Form</string>
-  </property>
-  <layout class="QVBoxLayout" name="verticalLayout_2">
+  <property name="windowTitle"><string>Big Sky laser</string></property>
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="spacing"><number>4</number></property>
+   <property name="leftMargin"><number>12</number></property>
+   <property name="topMargin"><number>8</number></property>
+   <property name="rightMargin"><number>12</number></property>
+   <property name="bottomMargin"><number>8</number></property>
    <item>
-    <layout class="QFormLayout" name="formLayout">
-     <item row="0" column="0">
-      <layout class="QVBoxLayout" name="verticalLayout">
-       <item>
-        <widget class="QLabel" name="label">
-         <property name="font">
-          <font>
-           <pointsize>24</pointsize>
-           <weight>75</weight>
-           <bold>true</bold>
-          </font>
-         </property>
-         <property name="text">
-          <string>BIG SKY [SN] LASER CONTROL</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_5">
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout_8">
-           <item>
-            <widget class="QLabel" name="qSwitchLabel">
-             <property name="font">
-              <font>
-               <pointsize>12</pointsize>
-              </font>
-             </property>
-             <property name="text">
-              <string>QSwitch
-Trigger Setting</string>
-             </property>
-             <property name="alignment">
-              <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QRadioButton" name="qSwitchRadioButton_0">
-             <property name="text">
-              <string>Internal</string>
-             </property>
-             <property name="checked">
-              <bool>true</bool>
-             </property>
-             <attribute name="buttonGroup">
-              <string notr="true">buttonGroup_2</string>
-             </attribute>
-            </widget>
-           </item>
-           <item>
-            <widget class="QRadioButton" name="qSwitchRadioButton_1">
-             <property name="text">
-              <string>Burst</string>
-             </property>
-             <attribute name="buttonGroup">
-              <string notr="true">buttonGroup_2</string>
-             </attribute>
-            </widget>
-           </item>
-           <item>
-            <widget class="QRadioButton" name="qSwitchRadioButton_2">
-             <property name="text">
-              <string>External</string>
-             </property>
-             <attribute name="buttonGroup">
-              <string notr="true">buttonGroup_2</string>
-             </attribute>
-            </widget>
-           </item>
-          </layout>
-         </item>
-         <item>
-          <spacer name="horizontalSpacer_3">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout_9">
-           <item>
-            <widget class="QLabel" name="flashLampLabel">
-             <property name="font">
-              <font>
-               <pointsize>12</pointsize>
-              </font>
-             </property>
-             <property name="text">
-              <string>Flash Lamp
-Trigger Setting</string>
-             </property>
-             <property name="alignment">
-              <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QRadioButton" name="flashLampRadioButton_0">
-             <property name="text">
-              <string>Internal</string>
-             </property>
-             <property name="checked">
-              <bool>true</bool>
-             </property>
-             <attribute name="buttonGroup">
-              <string notr="true">buttonGroup</string>
-             </attribute>
-            </widget>
-           </item>
-           <item>
-            <widget class="QRadioButton" name="flashLampRadioButton_1">
-             <property name="text">
-              <string>External</string>
-             </property>
-             <attribute name="buttonGroup">
-              <string notr="true">buttonGroup</string>
-             </attribute>
-            </widget>
-           </item>
-          </layout>
-         </item>
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout_3">
-           <item>
-            <layout class="QHBoxLayout" name="horizontalLayout">
-             <item>
-              <widget class="QLabel" name="FrequencyLabel">
-               <property name="text">
-                <string>Pulse Rate:
-(press &quot;Enter&quot; to confirm)</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QDoubleSpinBox" name="frequencyDoubleSpinBox">
-               <property name="maximum">
-                <double>56.000000000000000</double>
-               </property>
-               <property name="singleStep">
-                <double>0.010000000000000</double>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="frequencyUnitsLabel">
-               <property name="text">
-                <string>Hz</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </item>
-           <item>
-            <widget class="QPushButton" name="frequencyConfirmationButton">
-             <property name="text">
-              <string>Confirm Frequency</string>
-             </property>
-            </widget>
-           </item>
-          </layout>
-         </item>
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout_4">
-           <item>
-            <widget class="QPushButton" name="laserSaveButton">
-             <property name="text">
-              <string>Save Laser Settings</string>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <spacer name="verticalSpacer">
-             <property name="orientation">
-              <enum>Qt::Vertical</enum>
-             </property>
-             <property name="sizeHint" stdset="0">
-              <size>
-               <width>20</width>
-               <height>40</height>
-              </size>
-             </property>
-            </spacer>
-           </item>
-          </layout>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_2">
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout_7">
-           <item>
-            <layout class="QHBoxLayout" name="horizontalLayout_3">
-             <item>
-              <widget class="QLabel" name="flashLampVoltageLabel">
-               <property name="font">
-                <font>
-                 <pointsize>14</pointsize>
-                </font>
-               </property>
-               <property name="text">
-                <string>Flashlamp Voltage</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QSpinBox" name="flashLampVoltageSpinBox">
-               <property name="font">
-                <font>
-                 <pointsize>14</pointsize>
-                </font>
-               </property>
-               <property name="minimum">
-                <number>500</number>
-               </property>
-               <property name="maximum">
-                <number>1400</number>
-               </property>
-               <property name="singleStep">
-                <number>1</number>
-               </property>
-               <property name="value">
-                <number>500</number>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="label_3">
-               <property name="font">
-                <font>
-                 <pointsize>14</pointsize>
-                </font>
-               </property>
-               <property name="text">
-                <string>V</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QPushButton" name="voltageConfirmationButton">
-               <property name="text">
-                <string>Confirm Voltage</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <spacer name="horizontalSpacer_5">
-               <property name="orientation">
-                <enum>Qt::Horizontal</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>40</width>
-                 <height>20</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-            </layout>
-           </item>
-          </layout>
-         </item>
-         <item>
-          <spacer name="horizontalSpacer_2">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-         <item>
-          <layout class="QGridLayout" name="gridLayout">
-           <item row="4" column="1">
-            <widget class="QLabel" name="lastUpdateOutput">
-             <property name="font">
-              <font>
-               <pointsize>9</pointsize>
-              </font>
-             </property>
-             <property name="text">
-              <string>TODO</string>
-             </property>
-            </widget>
-           </item>
-           <item row="1" column="0">
-            <widget class="QLabel" name="flashLampEnergyLabel">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
-             <property name="text">
-              <string>Flashlamp Energy:</string>
-             </property>
-            </widget>
-           </item>
-           <item row="3" column="1">
-            <widget class="QLabel" name="temperatureOutput">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
-             <property name="text">
-              <string>TODO</string>
-             </property>
-            </widget>
-           </item>
-           <item row="2" column="0">
-            <widget class="QLabel" name="PowerEstimateLabel">
-             <property name="font">
-              <font>
-               <pointsize>9</pointsize>
-              </font>
-             </property>
-             <property name="text">
-              <string>Approximate
-Power @ 10Hz:</string>
-             </property>
-            </widget>
-           </item>
-           <item row="3" column="0">
-            <widget class="QLabel" name="temperatureLabel">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
-             <property name="text">
-              <string>Temperature: </string>
-             </property>
-            </widget>
-           </item>
-           <item row="1" column="1">
-            <widget class="QLabel" name="flashLampEnergyValue">
-             <property name="font">
-              <font>
-               <pointsize>9</pointsize>
-              </font>
-             </property>
-             <property name="text">
-              <string>TODO</string>
-             </property>
-            </widget>
-           </item>
-           <item row="4" column="0">
-            <widget class="QLabel" name="lastUpdateLabel">
-             <property name="font">
-              <font>
-               <pointsize>9</pointsize>
-              </font>
-             </property>
-             <property name="text">
-              <string>Last Updated:</string>
-             </property>
-            </widget>
-           </item>
-           <item row="2" column="1">
-            <widget class="QLabel" name="PowerEstimateValue">
-             <property name="font">
-              <font>
-               <pointsize>9</pointsize>
-              </font>
-             </property>
-             <property name="text">
-              <string>TODO</string>
-             </property>
-            </widget>
-           </item>
-          </layout>
-         </item>
-         <item>
-          <spacer name="horizontalSpacer">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>1</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_4"/>
-       </item>
-       <item>
-        <widget class="QFrame" name="separator1">
-         <property name="frameShape"><enum>QFrame::HLine</enum></property>
-         <property name="frameShadow"><enum>QFrame::Sunken</enum></property>
-        </widget>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="statusIndicatorLayout">
-         <item>
-          <widget class="QLabel" name="lampStatusLabel">
-           <property name="font"><font><pointsize>11</pointsize><weight>75</weight><bold>true</bold></font></property>
-           <property name="text"><string>LAMPS: STANDBY</string></property>
-           <property name="alignment"><set>Qt::AlignCenter</set></property>
-           <property name="autoFillBackground"><bool>true</bool></property>
-           <property name="frameShape"><enum>QFrame::Box</enum></property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QLabel" name="shutterStatusLabel">
-           <property name="font"><font><pointsize>11</pointsize><weight>75</weight><bold>true</bold></font></property>
-           <property name="text"><string>SHUTTER: CLOSED</string></property>
-           <property name="alignment"><set>Qt::AlignCenter</set></property>
-           <property name="autoFillBackground"><bool>true</bool></property>
-           <property name="frameShape"><enum>QFrame::Box</enum></property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QLabel" name="qSwitchStatusLabel">
-           <property name="font"><font><pointsize>11</pointsize><weight>75</weight><bold>true</bold></font></property>
-           <property name="text"><string>Q-SWITCH: DISABLED</string></property>
-           <property name="alignment"><set>Qt::AlignCenter</set></property>
-           <property name="autoFillBackground"><bool>true</bool></property>
-           <property name="frameShape"><enum>QFrame::Box</enum></property>
-          </widget>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="overallStatusLayout">
-         <item>
-          <widget class="QLabel" name="overallStatusLabel">
-           <property name="font"><font><pointsize>13</pointsize><weight>75</weight><bold>true</bold></font></property>
-           <property name="text"><string>OVERALL: STANDBY</string></property>
-           <property name="alignment"><set>Qt::AlignCenter</set></property>
-           <property name="autoFillBackground"><bool>true</bool></property>
-           <property name="frameShape"><enum>QFrame::Box</enum></property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QLabel" name="temperatureStatusLabel">
-           <property name="font"><font><pointsize>13</pointsize><weight>75</weight><bold>true</bold></font></property>
-           <property name="text"><string>TEMP: --.- C</string></property>
-           <property name="alignment"><set>Qt::AlignCenter</set></property>
-           <property name="autoFillBackground"><bool>true</bool></property>
-           <property name="frameShape"><enum>QFrame::Box</enum></property>
-          </widget>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <widget class="QFrame" name="separator2">
-         <property name="frameShape"><enum>QFrame::HLine</enum></property>
-         <property name="frameShadow"><enum>QFrame::Sunken</enum></property>
-        </widget>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="independentControlsLayout">
-         <item>
-          <widget class="QPushButton" name="lampToggleButton">
-           <property name="font"><font><pointsize>11</pointsize></font></property>
-           <property name="text"><string>ACTIVATE LAMPS</string></property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="shutterToggleButton">
-           <property name="font"><font><pointsize>11</pointsize></font></property>
-           <property name="text"><string>OPEN SHUTTER</string></property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="qSwitchToggleButton">
-           <property name="font"><font><pointsize>11</pointsize></font></property>
-           <property name="text"><string>ARM Q-SWITCH</string></property>
-          </widget>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="singlePulseLayout">
-         <item>
-          <widget class="QPushButton" name="singlePulseButton">
-           <property name="enabled"><bool>false</bool></property>
-           <property name="font"><font><pointsize>11</pointsize></font></property>
-           <property name="text"><string>SINGLE PULSE</string></property>
-          </widget>
-         </item>
-         <item>
-          <spacer name="singlePulseSpacer">
-           <property name="orientation"><enum>Qt::Horizontal</enum></property>
-           <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
-          </spacer>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <widget class="QFrame" name="separator3">
-         <property name="frameShape"><enum>QFrame::HLine</enum></property>
-         <property name="frameShadow"><enum>QFrame::Sunken</enum></property>
-        </widget>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="compoundControlsLayout">
-         <item>
-          <widget class="QPushButton" name="warmupButton">
-           <property name="font"><font><pointsize>14</pointsize></font></property>
-           <property name="text"><string>WARMUP</string></property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="startLasingButton">
-           <property name="font"><font><pointsize>14</pointsize></font></property>
-           <property name="text"><string>START LASING</string></property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="fullStopButton">
-           <property name="font"><font><pointsize>14</pointsize></font></property>
-           <property name="text"><string>FULL STOP</string></property>
-          </widget>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="keepWarmLayout">
-         <item>
-          <widget class="QCheckBox" name="keepWarmCheckBox">
-           <property name="text"><string>Auto-warmup if cold (&lt;37°C)</string></property>
-           <property name="toolTip"><string>While in manual mode, automatically enter warmup if temperature drops below 37°C. Temperature polling itself is always on while serial is connected.</string></property>
-          </widget>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <widget class="QFrame" name="separator4">
-         <property name="frameShape"><enum>QFrame::HLine</enum></property>
-         <property name="frameShadow"><enum>QFrame::Sunken</enum></property>
-        </widget>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_6">
-         <item>
-          <widget class="QLabel" name="terminalOutputLabel">
-           <property name="font">
-            <font>
-             <pointsize>10</pointsize>
-            </font>
-           </property>
-           <property name="text">
-            <string>Terminal
-Output:</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QTextBrowser" name="terminalOutputTextBrowser"/>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_7">
-         <item>
-          <widget class="QPushButton" name="toggleInputButton">
-           <property name="text">
-            <string>Toggle 
-terminal input</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QLabel" name="terminalInputLabel">
-           <property name="enabled">
-            <bool>true</bool>
-           </property>
-           <property name="font">
-            <font>
-             <pointsize>10</pointsize>
-            </font>
-           </property>
-           <property name="text">
-            <string>Terminal
-Commands:
-(Advanced)</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QLineEdit" name="terminalInputLineEdit">
-           <property name="enabled">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-        </layout>
-       </item>
-      </layout>
+    <widget class="QLabel" name="label">
+     <property name="text"><string>Laser</string></property>
+     <property name="role" stdset="0"><string>title</string></property>
+    </widget>
+   </item>
+
+   <!-- Start and stop: the overall state, the three jobs, keep warm -->
+   <item>
+    <widget class="QGroupBox" name="jobsGroup">
+     <property name="title"><string>Start and stop</string></property>
+     <layout class="QGridLayout" name="jobsGrid" columnstretch="1,1,1">
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>4</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>4</number></property>
+      <property name="horizontalSpacing"><number>8</number></property>
+      <property name="verticalSpacing"><number>4</number></property>
+      <item row="0" column="0" colspan="2">
+       <widget class="QLabel" name="overallStatusLabel">
+        <property name="text"><string>OVERALL: STANDBY</string></property>
+        <property name="alignment"><set>Qt::AlignCenter</set></property>
+        <property name="role" stdset="0"><string>state</string></property>
+       </widget>
+      </item>
+      <item row="0" column="2">
+       <widget class="QLabel" name="temperatureStatusLabel">
+        <property name="text"><string>TEMP: --.- °C</string></property>
+        <property name="alignment"><set>Qt::AlignCenter</set></property>
+        <property name="role" stdset="0"><string>state</string></property>
+       </widget>
+      </item>
+      <item row="1" column="0" colspan="3">
+       <layout class="QHBoxLayout" name="lastUpdateLayout">
+        <property name="spacing"><number>4</number></property>
+        <item>
+         <spacer name="lastUpdateSpacer">
+          <property name="orientation"><enum>Qt::Horizontal</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QLabel" name="lastUpdateLabel">
+          <property name="text"><string>Indicators refreshed</string></property>
+          <property name="role" stdset="0"><string>small</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="lastUpdateOutput">
+          <property name="text"><string>—</string></property>
+          <property name="role" stdset="0"><string>small</string></property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item row="2" column="0">
+       <widget class="QPushButton" name="warmupButton">
+        <property name="text"><string>Warm up</string></property>
+        <property name="role" stdset="0"><string>job</string></property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QPushButton" name="startLasingButton">
+        <property name="text"><string>Arm external</string></property>
+        <property name="role" stdset="0"><string>job</string></property>
+       </widget>
+      </item>
+      <item row="2" column="2">
+       <widget class="QPushButton" name="fullStopButton">
+        <property name="text"><string>Full stop</string></property>
+        <property name="role" stdset="0"><string>job</string></property>
+       </widget>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="warmupNote">
+        <property name="text"><string>Standby, lamp trigger internal,
+lamps on. The shutter stays closed.</string></property>
+        <property name="role" stdset="0"><string>small</string></property>
+        <property name="alignment"><set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set></property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QLabel" name="armNote">
+        <property name="text"><string>Standby, lamp trigger external,
+Q-switch trigger internal, lamps on,
+shutter open, Q-switch on.</string></property>
+        <property name="role" stdset="0"><string>small</string></property>
+        <property name="alignment"><set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set></property>
+       </widget>
+      </item>
+      <item row="3" column="2">
+       <widget class="QLabel" name="stopNote">
+        <property name="text"><string>Standby (&gt;s): lamps off, shutter
+closed, Q-switch off. Always sent.</string></property>
+        <property name="role" stdset="0"><string>small</string></property>
+        <property name="alignment"><set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set></property>
+       </widget>
+      </item>
+      <item row="4" column="0" colspan="3">
+       <widget class="QCheckBox" name="keepWarmCheckBox">
+        <property name="text"><string>Keep warm: below 37 °C, start a warm-up (the lamps fire by themselves)</string></property>
+        <property name="toolTip"><string>The temperature is read every 60 s while the serial link is up. Below 37 °C the tab runs one warm-up, then none until the laser was back at 39 °C. A laser with lamps, shutter and Q-switch on is left alone. BLACS can tick this box too.</string></property>
+       </widget>
+      </item>
+      <item row="5" column="0" colspan="3">
+       <widget class="QLabel" name="keepWarmNote">
+        <property name="text"><string>Temperature read every 60 s. One warm-up per cool-down (again after 39 °C).
+Not while lamps, shutter and Q-switch are all on.</string></property>
+        <property name="role" stdset="0"><string>small</string></property>
+        <property name="indent"><number>24</number></property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+
+   <!-- Step by step: each badge beside the button that changes it -->
+   <item>
+    <widget class="QGroupBox" name="manualGroup">
+     <property name="title"><string>Step by step</string></property>
+     <layout class="QGridLayout" name="manualGrid" columnstretch="1,1">
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>4</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>4</number></property>
+      <property name="horizontalSpacing"><number>8</number></property>
+      <property name="verticalSpacing"><number>4</number></property>
+      <item row="0" column="0">
+       <widget class="QLabel" name="lampStatusLabel">
+        <property name="text"><string>LAMPS: STANDBY</string></property>
+        <property name="alignment"><set>Qt::AlignCenter</set></property>
+        <property name="role" stdset="0"><string>state</string></property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QPushButton" name="lampToggleButton">
+        <property name="text"><string>Lamps on (&gt;a)</string></property>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="shutterStatusLabel">
+        <property name="text"><string>SHUTTER: CLOSED</string></property>
+        <property name="alignment"><set>Qt::AlignCenter</set></property>
+        <property name="role" stdset="0"><string>state</string></property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QPushButton" name="shutterToggleButton">
+        <property name="text"><string>Open shutter (&gt;r1)</string></property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="qSwitchStatusLabel">
+        <property name="text"><string>Q-SWITCH: DISABLED</string></property>
+        <property name="alignment"><set>Qt::AlignCenter</set></property>
+        <property name="role" stdset="0"><string>state</string></property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QPushButton" name="qSwitchToggleButton">
+        <property name="text"><string>Arm Q-switch (&gt;pq)</string></property>
+       </widget>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="singlePulseNote">
+        <property name="text"><string>One Q-switch pulse: lamps on, shutter
+open, Q-switch off, its trigger internal.</string></property>
+        <property name="role" stdset="0"><string>small</string></property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QPushButton" name="singlePulseButton">
+        <property name="enabled"><bool>false</bool></property>
+        <property name="text"><string>Single pulse (&gt;oq)</string></property>
+       </widget>
+      </item>
+      <item row="4" column="0" colspan="2">
+       <widget class="QLabel" name="manualNote">
+        <property name="text"><string>Each needs the one above it on. Lamps off is standby (&gt;s): it also
+closes the shutter and stops the Q-switch.</string></property>
+        <property name="role" stdset="0"><string>small</string></property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+
+   <!-- Settings: trigger modes, pulse rate, voltage, the laser's own memory -->
+   <item>
+    <widget class="QGroupBox" name="settingsGroup">
+     <property name="title"><string>Triggers, pulse rate and voltage</string></property>
+     <layout class="QGridLayout" name="settingsGrid" columnstretch="0,1">
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>4</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>4</number></property>
+      <property name="horizontalSpacing"><number>12</number></property>
+      <property name="verticalSpacing"><number>4</number></property>
+      <item row="0" column="0">
+       <widget class="QLabel" name="qSwitchLabel">
+        <property name="text"><string>Q-switch trigger</string></property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <layout class="QHBoxLayout" name="qSwitchModeLayout">
+        <property name="spacing"><number>16</number></property>
+        <item>
+         <widget class="QRadioButton" name="qSwitchRadioButton_0">
+          <property name="text"><string>Internal</string></property>
+          <property name="checked"><bool>true</bool></property>
+          <attribute name="buttonGroup"><string notr="true">buttonGroup_2</string></attribute>
+         </widget>
+        </item>
+        <item>
+         <widget class="QRadioButton" name="qSwitchRadioButton_1">
+          <property name="text"><string>Burst</string></property>
+          <attribute name="buttonGroup"><string notr="true">buttonGroup_2</string></attribute>
+         </widget>
+        </item>
+        <item>
+         <widget class="QRadioButton" name="qSwitchRadioButton_2">
+          <property name="text"><string>External</string></property>
+          <attribute name="buttonGroup"><string notr="true">buttonGroup_2</string></attribute>
+         </widget>
+        </item>
+        <item>
+         <spacer name="qSwitchModeSpacer">
+          <property name="orientation"><enum>Qt::Horizontal</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="flashLampLabel">
+        <property name="text"><string>Lamp trigger</string></property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <layout class="QHBoxLayout" name="flashLampModeLayout">
+        <property name="spacing"><number>16</number></property>
+        <item>
+         <widget class="QRadioButton" name="flashLampRadioButton_0">
+          <property name="text"><string>Internal</string></property>
+          <property name="checked"><bool>true</bool></property>
+          <attribute name="buttonGroup"><string notr="true">buttonGroup</string></attribute>
+         </widget>
+        </item>
+        <item>
+         <widget class="QRadioButton" name="flashLampRadioButton_1">
+          <property name="text"><string>External</string></property>
+          <attribute name="buttonGroup"><string notr="true">buttonGroup</string></attribute>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="modesNote">
+          <property name="text"><string>Trigger modes change only in standby.</string></property>
+          <property name="role" stdset="0"><string>small</string></property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="flashLampModeSpacer">
+          <property name="orientation"><enum>Qt::Horizontal</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="FrequencyLabel">
+        <property name="text"><string>Pulse rate</string></property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <layout class="QHBoxLayout" name="frequencyLayout">
+        <property name="spacing"><number>8</number></property>
+        <item>
+         <widget class="QDoubleSpinBox" name="frequencyDoubleSpinBox">
+          <property name="alignment"><set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set></property>
+          <property name="maximum"><double>56.000000000000000</double></property>
+          <property name="singleStep"><double>0.010000000000000</double></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="frequencyUnitsLabel">
+          <property name="text"><string>Hz</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="frequencyConfirmationButton">
+          <property name="text"><string>Set rate</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="frequencyNote">
+          <property name="text"><string>Internal lamp trigger only.</string></property>
+          <property name="role" stdset="0"><string>small</string></property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="frequencySpacer">
+          <property name="orientation"><enum>Qt::Horizontal</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="flashLampVoltageLabel">
+        <property name="text"><string>Lamp voltage</string></property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <layout class="QHBoxLayout" name="voltageLayout">
+        <property name="spacing"><number>8</number></property>
+        <item>
+         <widget class="QSpinBox" name="flashLampVoltageSpinBox">
+          <property name="alignment"><set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set></property>
+          <property name="minimum"><number>500</number></property>
+          <property name="maximum"><number>1400</number></property>
+          <property name="singleStep"><number>1</number></property>
+          <property name="value"><number>500</number></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="label_3">
+          <property name="text"><string>V</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="voltageConfirmationButton">
+          <property name="text"><string>Set voltage</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="enterNote">
+          <property name="text"><string>Enter in either box does what its Set button does.</string></property>
+          <property name="role" stdset="0"><string>small</string></property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="voltageSpacer">
+          <property name="orientation"><enum>Qt::Horizontal</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="flashLampEnergyLabel">
+        <property name="text"><string>Lamp energy</string></property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <layout class="QHBoxLayout" name="energyLayout">
+        <property name="spacing"><number>8</number></property>
+        <item>
+         <widget class="QLabel" name="flashLampEnergyValue">
+          <property name="text"><string>—</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="PowerEstimateLabel">
+          <property name="text"><string>    Power at 10 Hz, from the calibration file</string></property>
+          <property name="role" stdset="0"><string>small</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="PowerEstimateValue">
+          <property name="text"><string>—</string></property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="energySpacer">
+          <property name="orientation"><enum>Qt::Horizontal</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+      <item row="5" column="1">
+       <layout class="QHBoxLayout" name="laserSaveLayout">
+        <property name="spacing"><number>8</number></property>
+        <item>
+         <widget class="QPushButton" name="laserSaveButton">
+          <property name="text"><string>Save configuration in laser (&gt;sav1)</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="laserSaveNote">
+          <property name="text"><string>The laser stores its present configuration.</string></property>
+          <property name="role" stdset="0"><string>small</string></property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="laserSaveSpacer">
+          <property name="orientation"><enum>Qt::Horizontal</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+
+   <!-- The laser log and typed commands; the log takes the extra height -->
+   <item stretch="1">
+    <widget class="QGroupBox" name="logGroup">
+     <property name="title"><string>Laser log: commands sent, answers</string></property>
+     <layout class="QVBoxLayout" name="logLayout">
+      <property name="spacing"><number>4</number></property>
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>4</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>0</number></property>
+      <item>
+       <widget class="QTextBrowser" name="terminalOutputTextBrowser">
+        <property name="role" stdset="0"><string>log</string></property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="terminalInputLayout">
+        <property name="spacing"><number>8</number></property>
+        <item>
+         <widget class="QPushButton" name="toggleInputButton">
+          <property name="text"><string>Type commands</string></property>
+          <property name="checkable"><bool>true</bool></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="terminalInputLabel">
+          <property name="text"><string>&gt;</string></property>
+          <property name="role" stdset="0"><string>log</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="terminalInputLineEdit">
+          <property name="placeholderText"><string>without the &gt;, e.g. cg; Enter sends</string></property>
+          <property name="role" stdset="0"><string>log</string></property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QLabel" name="terminalNote">
+        <property name="text"><string>While on, every other control on this tab is locked. Switching it off
+puts the laser in standby (&gt;s) and reads its settings back.</string></property>
+        <property name="role" stdset="0"><string>small</string></property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="footerLayout">
+     <property name="spacing"><number>8</number></property>
+     <item>
+      <widget class="QLabel" name="closeNote">
+       <property name="text"><string>Closing this tab (its x) or the window puts this laser in standby (&gt;s).</string></property>
+       <property name="role" stdset="0"><string>small</string></property>
+      </widget>
      </item>
-     <item row="1" column="0">
+     <item>
+      <spacer name="footerSpacer">
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+       <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+      </spacer>
+     </item>
+     <item>
       <widget class="QLabel" name="label_2">
-       <property name="font">
-        <font>
-         <pointsize>6</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Questions: alexjbrinson@gmail.com</string>
-       </property>
-       <property name="alignment">
-        <set>Qt::AlignBottom|Qt::AlignRight|Qt::AlignTrailing</set>
-       </property>
+       <property name="text"><string>Questions: alexjbrinson@gmail.com</string></property>
+       <property name="role" stdset="0"><string>small</string></property>
+       <property name="alignment"><set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set></property>
       </widget>
      </item>
     </layout>
